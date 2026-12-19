@@ -55,7 +55,7 @@ Disc Den does NOT include any games, BIOS files or box art. You must use content
 Disc Den is built on the open-source PCSX-ReARMed emulator (GPL); full source code is available from the app's Open-source licenses screen.
 
 ★ Part of the Den family
-Same look, same controls, no ads. Also try Cartridge Den (.gba, .gbc, .gb), DS Den (.nds) and Den64 (.z64, .n64, .v64) from Quill and Cell LLC.
+Same look, same controls, no ads. Also try Cartridge Den (.gba, .gbc, .gb), DS Den (.nds), 8-Bit Den (.nes), 16-Bit Den (.sfc, .smc), Mega Den (.md, .gen) and Den64 (.z64, .n64, .v64) from Quill and Cell LLC.
 
 Disc Den is not affiliated with, endorsed or sponsored by Sony Interactive Entertainment. "PlayStation" and "PS1" are trademarks of their respective owners and are used here only to describe compatibility.
 ----------------------------------------------------

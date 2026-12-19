@@ -20,3 +20,8 @@ store-assets/screenshots/raw/
 *.iso
 *.m3u
 !app/src/main/assets/**
+
+# signed outputs
+/app/release/
+*.aab
+*.apk
