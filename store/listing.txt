@@ -1,7 +1,7 @@
 DISC DEN — GOOGLE PLAY LISTING DRAFT (paid upfront)
 ====================================================
 
-App name (max 30):      Disc Den: Retro Disc Emulator
+App name (max 30):      Disc Den: PS1 & PSX Emulator
 Short description (80): Play your own PS1 game backups: ZIP, CHD, multi-disc, controllers. No ads, ever.
 Category:               Games > Arcade   (or Tools; most emulators use Arcade/Action)
 Price:                  set in Play Console (paid app)
@@ -20,7 +20,7 @@ Choose the folder where you keep your own backups. Disc Den finds .chd, .pbp, .c
 When the game asks for the next disc, open the menu and tap "Disc 2". That's it.
 
 ★ Controls that feel right
-• Customisable on-screen DualShock: analog sticks, ANALOG button, haptics, opacity, size and a drag-to-move layout editor for portrait and landscape
+• Customisable on-screen controller: analog sticks, ANALOG button, haptics, opacity, size and a drag-to-move layout editor for portrait and landscape
 • Optional extra button: combos (L1+R1, ✕+□…) or turbo for any face button
 • Plug-and-play Bluetooth / USB controllers (Xbox, DualSense, 8BitDo, Backbone and more) with dual-motor rumble
 • Up to 4 players with multitap support for party games
@@ -55,7 +55,7 @@ Disc Den does NOT include any games, BIOS files or box art. You must use content
 Disc Den is built on the open-source PCSX-ReARMed emulator (GPL); full source code is available from the app's Open-source licenses screen.
 
 ★ Part of the Den family
-Same look, same controls, no ads. Also try Cartridge Den for your .gba, .gbc and .gb games, with more Den apps on the way from Quill and Cell LLC.
+Same look, same controls, no ads. Also try Cartridge Den (.gba, .gbc, .gb), DS Den (.nds) and Den64 (.z64, .n64, .v64) from Quill and Cell LLC.
 
 Disc Den is not affiliated with, endorsed or sponsored by Sony Interactive Entertainment. "PlayStation" and "PS1" are trademarks of their respective owners and are used here only to describe compatibility.
 ----------------------------------------------------
