@@ -1,0 +1,10 @@
+serial emulator-5554
+# clean up
+sh am force-stop com.quillandcell.discden
+sh rm -r /sdcard/Download/DiscDenDemo
+sh am broadcast -a com.android.systemui.demo -e command exit
+sh cmd window user-rotation free
+sh settings put system user_rotation 0
+sh ls /sdcard/Download
+sh rm -r /sdcard/ddshoot
+win "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" -s emulator-5554 emu kill

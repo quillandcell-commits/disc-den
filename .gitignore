@@ -1,0 +1,22 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+build/
+/captures
+.externalNativeBuild/
+.cxx/
+/build-tests/
+*.jks
+keystore.properties
+*.keystore
+store-assets/screenshots/raw/
+# never commit user files
+*.chd
+*.cue
+*.bin
+*.pbp
+*.iso
+*.m3u
+!app/src/main/assets/**

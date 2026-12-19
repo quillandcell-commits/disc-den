@@ -1,0 +1,73 @@
+DISC DEN — GOOGLE PLAY LISTING DRAFT (paid upfront)
+====================================================
+
+App name (max 30):      Disc Den: Retro Disc Emulator
+Short description (80): Play your own PS1 game backups: ZIP, CHD, multi-disc, controllers. No ads, ever.
+Category:               Games > Arcade   (or Tools; most emulators use Arcade/Action)
+Price:                  set in Play Console (paid app)
+Contact email:          support@quillandcell.com
+Website:                https://quillandcell.com
+Privacy policy URL:     https://quillandcell.com/discden/privacy  (upload privacy-policy.html there)
+
+Full description (max 4000):
+----------------------------------------------------
+Disc Den plays the PS1-format game discs you already own — fast, clean and with zero setup.
+
+★ Point it at your folder, done
+Choose the folder where you keep your own backups. Disc Den finds .chd, .pbp, .cue/.bin, .iso, .m3u and zipped (.zip / .7z) games (sub-folders too) and groups multi-disc games into a single tile automatically. Your own cover images next to your games (or ES-DE's downloaded covers) are picked up automatically. Nothing is copied and no storage permission is needed.
+
+★ Multi-disc without the hassle
+When the game asks for the next disc, open the menu and tap "Disc 2". That's it.
+
+★ Controls that feel right
+• Customisable on-screen DualShock: analog sticks, ANALOG button, haptics, opacity, size and a drag-to-move layout editor for portrait and landscape
+• Optional extra button: combos (L1+R1, ✕+□…) or turbo for any face button
+• Plug-and-play Bluetooth / USB controllers (Xbox, DualSense, 8BitDo, Backbone and more) with dual-motor rumble
+• Up to 4 players with multitap support for party games
+• Nintendo-layout switch and button remapping, saved separately for each controller
+• Couch and handheld friendly: browse the library, settings and menus with just a controller
+• Launch games straight from ES-DE, Daijisho or Beacon, and return there when you quit
+• Hotkeys: hold Select + Start for the menu, R2 fast-forward, L2 rewind, R1 quick save, L1 quick load
+
+★ Save anywhere, never lose progress
+• Save states with screenshot thumbnails, optional on-screen Save / Load buttons, and "continue where you left off" (ask, always, or off)
+• Per-game memory cards you can export/import (.srm, .mcd, .mcr, .gme), or bring all your RetroArch / DuckStation cards over at once from a folder
+• One-tap backup and restore of all your saves, states and cheats to a single .zip
+• Automatic backups after you play or daily, to any folder or a Google Drive file
+
+★ Cheats
+GameShark / Action Replay codes per game: type them in or import RetroArch .cht lists, and switch them on and off live.
+
+★ Look and speed
+• 2× internal resolution for sharper 3D
+• Clean, Scanlines and CRT screen filters; 4:3, stretch or integer scaling
+• Fast-forward at 2×, 3× or 4×, hold-to-rewind, optional FPS counter
+• Per-game CPU boost to smooth out slowdown, and fast CD loading for shorter load screens
+• Turn off dithering for a cleaner, smoother-colour picture
+
+★ Your BIOS is optional
+A built-in BIOS lets most games start right away. For maximum compatibility you can import a BIOS dumped from your own console; it's verified against known-good dumps.
+
+★ Honest software
+No ads. No tracking. No accounts. No internet permission at all. One purchase, everything included.
+
+Disc Den does NOT include any games, BIOS files or box art. You must use content you legally own.
+Disc Den is built on the open-source PCSX-ReARMed emulator (GPL); full source code is available from the app's Open-source licenses screen.
+
+★ Part of the Den family
+Same look, same controls, no ads. Also try Cartridge Den for your .gba, .gbc and .gb games, with more Den apps on the way from Quill and Cell LLC.
+
+Disc Den is not affiliated with, endorsed or sponsored by Sony Interactive Entertainment. "PlayStation" and "PS1" are trademarks of their respective owners and are used here only to describe compatibility.
+----------------------------------------------------
+
+PLAY CONSOLE FORMS
+* Data safety: "No data collected", "No data shared" (the app has no INTERNET permission).
+* Ads: "No, my app does not contain ads".
+* Content rating (IARC): utility/emulator, no user-generated content, no violence shown by the app itself.
+* Target audience: 18+ (avoids Families policy; emulators aren't designed for children).
+* Government / financial / health: none.
+
+GPL CHECKLIST (do before the first release)
+* Create the public GitHub repo quillandcell-commits/disc-den and push the exact source
+  of every build you publish (including third_party/pcsx_rearmed). The in-app licenses
+  screen already links to it.

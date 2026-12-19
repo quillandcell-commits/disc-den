@@ -1,0 +1,6 @@
+DISC DEN — RELEASE NOTES (paste into Play Console > Release > "Release notes", en-US, max 500 chars)
+
+1.0.1 (versionCode 2)
+<en-US>
+Added a link to Cartridge Den, our GBA/GBC/GB emulator, under "More from the Den" on the home screen and in Settings.
+</en-US>

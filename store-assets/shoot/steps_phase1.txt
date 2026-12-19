@@ -1,0 +1,34 @@
+# Phase 1: start emulator, build + install Disc Den, copy demo discs, first look
+serial emulator-5554
+start "%LOCALAPPDATA%\Android\Sdk\emulator\emulator.exe" -avd Medium_Phone_API_37.0 -no-snapshot-save -no-boot-anim
+wait 8
+win "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" -s emulator-5554 wait-for-device
+boot
+sh mkdir -p /sdcard/ddshoot
+gradle :app:assembleDebug
+need app/build/outputs/apk/debug/app-debug.apk | 1000000
+install app/build/outputs/apk/debug/app-debug.apk
+sh mkdir -p "/sdcard/Download/Disc Den Demo"
+push store/showcase-discs/Crystal Caverns.chd | /sdcard/Download/Disc Den Demo/Crystal Caverns.chd
+push store/showcase-discs/Crystal Caverns Deep.cue | /sdcard/Download/Disc Den Demo/Crystal Caverns Deep.cue
+push store/showcase-discs/Crystal Caverns Deep.bin | /sdcard/Download/Disc Den Demo/Crystal Caverns Deep.bin
+push store/showcase-discs/Neon Highway.chd | /sdcard/Download/Disc Den Demo/Neon Highway.chd
+push store/showcase-discs/Neon Highway 2 Turbo.cue | /sdcard/Download/Disc Den Demo/Neon Highway 2 Turbo.cue
+push store/showcase-discs/Neon Highway 2 Turbo.bin | /sdcard/Download/Disc Den Demo/Neon Highway 2 Turbo.bin
+push store/showcase-discs/Pixel Meadow.chd | /sdcard/Download/Disc Den Demo/Pixel Meadow.chd
+push store/showcase-discs/Pixel Meadow Sunset.chd | /sdcard/Download/Disc Den Demo/Pixel Meadow Sunset.chd
+push store/showcase-discs/Starlight Saga (Disc 1).chd | /sdcard/Download/Disc Den Demo/Starlight Saga (Disc 1).chd
+push store/showcase-discs/Starlight Saga (Disc 2).chd | /sdcard/Download/Disc Den Demo/Starlight Saga (Disc 2).chd
+sh ls -la "/sdcard/Download/Disc Den Demo"
+sh settings put global sysui_demo_allowed 1
+sh am broadcast -a com.android.systemui.demo -e command enter
+sh am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200
+sh am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
+sh am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e mobile hide
+sh am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+sh settings put system accelerometer_rotation 0
+sh settings put system user_rotation 0
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+wait 4
+shot p1_start
+dump p1_start

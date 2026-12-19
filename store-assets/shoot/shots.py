@@ -1,0 +1,8 @@
+exec(open('compose_dd.py').read())
+landscape('02_rewind_landscape.png', 'Made a mistake?', 'Just rewind.', 'L_rew.png', marks=[(1126, 84, 78)])
+portrait('03_play_your_way.png', 'Play your way', 'portrait or landscape', 'P_meadow.png', top=0, bottom=110)
+portrait('04_save_states.png', 'Save anywhere', 'snapshot slots, no limit', 'p7_states.png', top=130, bottom=110)
+landscape('05_crt_landscape.png', 'That old-TV glow:', 'CRT & scanline filters', 'L_crt.png')
+portrait('07_multi_disc.png', 'Multi-disc games', 'swap discs in one tap', 'p9_swap.png', top=130, bottom=2400-1640, marks=[(40, 1300, 1040, 1600)])
+landscape('08_fast_forward_landscape.png', 'Skip the slow parts:', 'fast-forward up to 4×', 'L_ff.png', marks=[(1274, 84, 104)])
+portrait('06_library.png', 'Your whole library', 'covers, multi-disc, .zip & .7z', 'P_library2.png', top=130, bottom=110)
