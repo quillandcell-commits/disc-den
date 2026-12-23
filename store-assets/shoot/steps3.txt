@@ -1,0 +1,213 @@
+# Run 9 (own AVD DiscDen_Test on port 5664, second emulator OK per Craig 12/23): one emulator only (waits for others to close), format check, UI tests, disc-resume test, online check + cleanup
+# Run 3 base: own headless emulator (5664), legal test folder, cover prompt, grid/list, sort, search, covers
+serial emulator-5664
+killold
+gradle :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease
+mkavd DiscDen_Test
+# (AAB built 11:15 with both fixes; Craig OK'd a second emulator on Dec 23)
+start "%LOCALAPPDATA%\Android\Sdk\emulator\emulator.exe" -avd DiscDen_Test -wipe-data -no-snapshot -port 5664 -no-window -no-audio -no-boot-anim
+wait 15
+win "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" -s emulator-5664 wait-for-device
+boot
+wait 45
+sh mkdir -p /sdcard/ddshoot
+install app/build/outputs/apk/debug/app-debug.apk
+sh pm clear com.quillandcell.discden
+sh settings put system accelerometer_rotation 0
+sh settings put system user_rotation 0
+sh mkdir -p /sdcard/Download/DiscDenTest/covers
+push store/showcase-discs/Crystal Caverns.chd | /sdcard/Download/DiscDenTest/Crystal Caverns.chd
+push store/showcase-discs/Crystal Caverns Deep.cue | /sdcard/Download/DiscDenTest/Crystal Caverns Deep.cue
+push store/showcase-discs/Crystal Caverns Deep.bin | /sdcard/Download/DiscDenTest/Crystal Caverns Deep.bin
+push store/showcase-discs/Neon Highway.chd | /sdcard/Download/DiscDenTest/Neon Highway.chd
+push store/showcase-discs/Neon Highway 2 Turbo.cue | /sdcard/Download/DiscDenTest/Neon Highway 2 Turbo.cue
+push store/showcase-discs/Neon Highway 2 Turbo.bin | /sdcard/Download/DiscDenTest/Neon Highway 2 Turbo.bin
+push store/showcase-discs/Pixel Meadow.chd | /sdcard/Download/DiscDenTest/Pixel Meadow.chd
+push store/showcase-discs/Pixel Meadow Sunset.chd | /sdcard/Download/DiscDenTest/Pixel Meadow Sunset.chd
+push store/showcase-discs/Starlight Saga (Disc 1).chd | /sdcard/Download/DiscDenTest/Starlight Saga (Disc 1).chd
+push store/showcase-discs/Starlight Saga (Disc 2).chd | /sdcard/Download/DiscDenTest/Starlight Saga (Disc 2).chd
+push store-assets/test-content/Moonlit Garden.pbp | /sdcard/Download/DiscDenTest/Moonlit Garden.pbp
+push store-assets/test-content/Pixel Meadow.png | /sdcard/Download/DiscDenTest/Pixel Meadow.png
+push store-assets/test-content/Neon Highway.jpg | /sdcard/Download/DiscDenTest/covers/Neon Highway.jpg
+push store-assets/format-test/Format Test 7Z.7z | /sdcard/Download/DiscDenTest/Format Test 7Z.7z
+push store-assets/format-test/Format Test CHD.chd | /sdcard/Download/DiscDenTest/Format Test CHD.chd
+push store-assets/format-test/Format Test CUE.bin | /sdcard/Download/DiscDenTest/Format Test CUE.bin
+push store-assets/format-test/Format Test CUE.cue | /sdcard/Download/DiscDenTest/Format Test CUE.cue
+push store-assets/format-test/Format Test ISO.iso | /sdcard/Download/DiscDenTest/Format Test ISO.iso
+push store-assets/format-test/Format Test M3U (Disc 1).chd | /sdcard/Download/DiscDenTest/Format Test M3U (Disc 1).chd
+push store-assets/format-test/Format Test M3U (Disc 2).chd | /sdcard/Download/DiscDenTest/Format Test M3U (Disc 2).chd
+push store-assets/format-test/Format Test M3U.m3u | /sdcard/Download/DiscDenTest/Format Test M3U.m3u
+push store-assets/format-test/Format Test PBP.pbp | /sdcard/Download/DiscDenTest/Format Test PBP.pbp
+push store-assets/format-test/Format Test ZIP.zip | /sdcard/Download/DiscDenTest/Format Test ZIP.zip
+sh ls -laR /sdcard/Download/DiscDenTest
+sh am force-stop com.quillandcell.discden
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+wait 6
+waitfor Add game folder
+tapt Add game folder
+wait 3
+shot r2_picker1
+dump r2_picker1
+tapt Download
+wait 2
+tapt DiscDenTest
+wait 2
+shot r2_picker3
+tapt Use this folder
+wait 2
+tapt Allow
+wait 6
+shot r2_prompt
+dump r2_prompt
+tapt Yes
+wait 4
+tapt My library
+wait 10
+shot r2_grid
+dump r2_grid
+# (all 7 listed formats verified in runs 5-6: CUE/BIN, CHD, ISO, M3U, ZIP, 7Z, PBP)
+sh run-as com.quillandcell.discden ls -la files/covers files/cover_cache
+sh run-as com.quillandcell.discden cat shared_prefs/covers.xml
+# (grid/list/sort/search/sheet/settings/set+reset cover verified in run 7)
+# ---- Disc test: two-disc homebrew demo (Starlight Saga). Save on Disc 2, close, resume, check menu ----
+sh input swipe 540 800 540 2000 300
+sh input swipe 540 800 540 2000 300
+wait 1
+tapt Search
+wait 1
+sh input text starlight
+wait 4
+tapt Starlight Saga
+wait 10
+tapc Menu
+wait 2
+scrollto Disc 2
+tapt Disc 2
+wait 4
+tapc Menu
+wait 2
+scrollto Swap disc
+shot d1_menu_on_disc2
+dump d1_menu_on_disc2
+sh input keyevent 4
+wait 2
+sh input keyevent 3
+wait 5
+sh am force-stop com.quillandcell.discden
+wait 2
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+wait 6
+tapt My library
+wait 4
+tapt Search
+wait 1
+sh input text starlight
+wait 4
+tapt Starlight Saga
+wait 10
+shot d2_resume_prompt
+tapt Continue
+wait 4
+tapc Menu
+wait 2
+scrollto Swap disc
+shot d3_menu_after_resume
+dump d3_menu_after_resume
+sh input swipe 540 900 540 1700 400
+sh input swipe 540 900 540 1700 400
+sh input swipe 540 900 540 1700 400
+tapt Quick save
+wait 4
+tapc Menu
+wait 2
+tapt All save states
+wait 3
+shot d4_states_after_quicksave
+dump d4_states_after_quicksave
+sh input keyevent 4
+wait 2
+tapc Menu
+wait 2
+scrollto Disc 1
+tapt Disc 1
+wait 4
+tapc Menu
+wait 2
+scrollto Swap disc
+shot d5_menu_after_disc1
+dump d5_menu_after_disc1
+sh input keyevent 4
+wait 2
+sh input keyevent 4
+wait 3
+sh am force-stop com.quillandcell.discden
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+wait 6
+tapt My library
+wait 2
+# ---- TEMPORARY online check: two file NAMES only (no game data); NO screenshots until cleaned up ----
+push store-assets/shoot/nettest/Mystery Disc.iso | /sdcard/Download/DiscDenTest/Mystery Disc.iso
+push store-assets/shoot/nettest/crash bandicoot.chd | /sdcard/Download/DiscDenTest/crash bandicoot.chd
+sh input swipe 540 800 540 2000 300
+sh input swipe 540 800 540 2000 300
+wait 1
+tapc More
+wait 1
+tapt Rescan folders
+wait 8
+sh input swipe 540 800 540 2000 300
+sh input swipe 540 800 540 2000 300
+wait 1
+tapc More
+wait 1
+tapt Refresh covers
+wait 25
+sh run-as com.quillandcell.discden ls -la files/cover_cache
+sh run-as com.quillandcell.discden cat shared_prefs/covers.xml
+# ---- cleanup: remove the test names, rescan, clear the cover cache from Settings, verify empty ----
+sh rm -f /sdcard/Download/DiscDenTest/Mystery* /sdcard/Download/DiscDenTest/crash*
+sh input swipe 540 800 540 2000 300
+sh input swipe 540 800 540 2000 300
+wait 1
+tapc More
+wait 1
+tapt Rescan folders
+wait 8
+sh input swipe 540 800 540 2000 300
+sh input swipe 540 800 540 2000 300
+wait 1
+tapc Settings
+wait 2
+sh input swipe 540 1900 540 500 300
+sh input swipe 540 1900 540 500 300
+sh input swipe 540 1900 540 500 300
+sh input swipe 540 1900 540 500 300
+wait 1
+tapt Clear cover cache
+wait 3
+sh run-as com.quillandcell.discden ls -la files/cover_cache
+sh run-as com.quillandcell.discden rm -rf files/cover_cache
+sh run-as com.quillandcell.discden ls -la files
+win del /q "%USERPROFILE%\AndroidStudioProjects\PS1 Emulator\store-assets\shoot\nettest\*"
+win rmdir "%USERPROFILE%\AndroidStudioProjects\PS1 Emulator\store-assets\shoot\nettest"
+sh input keyevent 4
+wait 2
+shot r3_library_after_cleanup
+# ---- What's New: fresh install shows nothing (checked above); simulate an update from 1.0.x ----
+sh am force-stop com.quillandcell.discden
+sh run-as com.quillandcell.discden rm -f shared_prefs/whats_new.xml
+install app/build/outputs/apk/debug/app-debug.apk
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+waitfor What's new
+shot wn_popup
+dump wn_popup
+tapt Got it
+wait 2
+sh am force-stop com.quillandcell.discden
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+wait 8
+shot wn_second_launch
+dump wn_second_launch
+sh run-as com.quillandcell.discden cat shared_prefs/whats_new.xml
+# ---- release build (signed with keystore.properties -> D:\Keys\discden.jks) ----
+win "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" -s emulator-5664 emu kill

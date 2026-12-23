@@ -48,7 +48,7 @@ interface LibraryDao {
     suspend fun replaceGame(game: GameEntity, discs: List<DiscEntity>): Long {
         val existing = findGame(game.folderId, game.groupKey)
         val id = if (existing != null) {
-            upsertGame(game.copy(id = existing.id, lastPlayedAt = existing.lastPlayedAt,
+            upsertGame(game.copy(id = existing.id, lastPlayedAt = existing.lastPlayedAt, serial = existing.serial ?: game.serial,
                 playTimeSec = existing.playTimeSec, favorite = existing.favorite,
                 coverPath = existing.coverPath ?: game.coverPath, addedAt = existing.addedAt))
             existing.id
@@ -113,6 +113,17 @@ interface LibraryDao {
 
     @Query("UPDATE games SET cover_path = :path WHERE id = :id")
     suspend fun setCover(id: Long, path: String?)
+
+    @Query("UPDATE games SET serial = :serial WHERE id = :id")
+    suspend fun setSerial(id: Long, serial: String)
+
+    /** "Clear cover cache": games using a downloaded cover go back to their generated tile. */
+    @Query("UPDATE games SET cover_path = NULL WHERE cover_path LIKE :dirPrefix || '%'")
+    suspend fun clearCoversUnder(dirPrefix: String)
+
+    @Transaction
+    @Query("SELECT * FROM games ORDER BY title COLLATE NOCASE")
+    suspend fun allGamesWithDiscs(): List<GameWithDiscs>
 }
 
 data class LaunchFile(val gameId: Long, val uri: String, val fileName: String?)

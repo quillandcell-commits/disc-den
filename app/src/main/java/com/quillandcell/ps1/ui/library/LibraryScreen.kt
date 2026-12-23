@@ -69,13 +69,21 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.quillandcell.ps1.discDen
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.RadioButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.quillandcell.ps1.ui.common.CoverPrompt
+import com.quillandcell.ps1.ui.common.LibraryIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(onPlay: (Long) -> Unit, onOpenSettings: () -> Unit, onBack: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val app = ctx.discDen
-    val vm: LibraryViewModel = viewModel { LibraryViewModel(app.library, app.memoryCards) }
+    val vm: LibraryViewModel = viewModel { LibraryViewModel(app.library, app.memoryCards, app.libraryPrefs, app.covers) }
     val state by vm.state.collectAsStateWithLifecycle()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         uri?.let(vm::onFolderPicked)
@@ -100,10 +108,45 @@ fun LibraryScreen(onPlay: (Long) -> Unit, onOpenSettings: () -> Unit, onBack: ((
                 },
                 scrollBehavior = scroll,
                 actions = {
-                    if (state.hasFolders) IconButton(modifier = Modifier.focusOutline(), onClick = vm::rescan, enabled = !state.scanning) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Rescan folders")
+                    if (state.games.isNotEmpty()) {
+                        var sortOpen by remember { mutableStateOf(false) }
+                        Box {
+                            IconButton(modifier = Modifier.focusOutline(), onClick = { sortOpen = true }) {
+                                Icon(LibraryIcons.Sort, contentDescription = "Sort: ${state.sort.label}")
+                            }
+                            DropdownMenu(expanded = sortOpen, onDismissRequest = { sortOpen = false }) {
+                                LibrarySort.entries.forEach { s ->
+                                    DropdownMenuItem(
+                                        text = { Text(s.label) },
+                                        leadingIcon = { RadioButton(selected = state.sort == s, onClick = null) },
+                                        onClick = { vm.setSort(s); sortOpen = false },
+                                    )
+                                }
+                            }
+                        }
+                        val toList = state.view == LibraryView.GRID
+                        IconButton(modifier = Modifier.focusOutline(), onClick = { vm.setView(if (toList) LibraryView.LIST else LibraryView.GRID) }) {
+                            Icon(if (toList) LibraryIcons.List else LibraryIcons.Grid,
+                                contentDescription = if (toList) "Show as list" else "Show as grid")
+                        }
                     }
                     IconButton(modifier = Modifier.focusOutline(), onClick = onOpenSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }
+                    if (state.hasFolders) {
+                        var moreOpen by remember { mutableStateOf(false) }
+                        Box {
+                            IconButton(modifier = Modifier.focusOutline(), onClick = { moreOpen = true }) {
+                                Icon(Icons.Filled.MoreVert, contentDescription = "More")
+                            }
+                            DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                                DropdownMenuItem(text = { Text("Rescan folders") }, enabled = !state.scanning,
+                                    leadingIcon = { Icon(Icons.Filled.Refresh, contentDescription = null) },
+                                    onClick = { moreOpen = false; vm.rescan() })
+                                DropdownMenuItem(text = { Text(if (state.coversBusy) "Refreshing covers…" else "Refresh covers") },
+                                    enabled = !state.coversBusy,
+                                    onClick = { moreOpen = false; vm.refreshCovers() })
+                            }
+                        }
+                    }
                 },
             )
         },
@@ -117,28 +160,31 @@ fun LibraryScreen(onPlay: (Long) -> Unit, onOpenSettings: () -> Unit, onBack: ((
         bottomBar = { if (controller && state.games.isNotEmpty()) ControllerHints() },
     ) { inner ->
         state.selected?.let { g -> GameDetailsSheet(g, vm, onPlay = { onPlay(g.game.id) }) }
+        CoverPrompt()
+        com.quillandcell.ps1.ui.common.WhatsNewDialog()
         Column(Modifier.fillMaxSize().padding(inner)) {
-            if (state.scanning) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (state.scanning || state.coversBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
             when {
                 !state.loaded -> Unit
                 !state.hasFolders -> EmptyLibrary(onAddFolder = { picker.launchSafely(ctx, null) })
                 state.games.isEmpty() && !state.scanning -> NoGamesFound(onRescan = vm::rescan, onAddFolder = { picker.launchSafely(ctx, null) })
                 else -> {
-                    if (state.games.size > 12) OutlinedTextField(
+                    OutlinedTextField(
                         value = state.query, onValueChange = vm::setQuery, singleLine = true,
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                         placeholder = { Text("Search ${state.games.size} games") },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     )
-                    // Adaptive columns: 2 on phones, 4-6 on tablets / unfolded foldables
+                    // Grid: 2 columns on phones, 4-6 on tablets. List: 1 column on phones, 2-3 on tablets.
+                    val list = state.view == LibraryView.LIST
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 148.dp),
+                        columns = GridCells.Adaptive(minSize = if (list) 340.dp else 148.dp),
                         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 96.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(if (list) 8.dp else 12.dp),
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        if (state.query.isBlank() && state.recent.isNotEmpty()) {
+                        if (state.showRecentStrip) {
                             item(span = { GridItemSpan(maxLineSpan) }, key = "recent") {
                                 RecentStrip(state.recent, onPlay = { onPlay(it.game.id) }, onLongPress = vm::select, firstFocus = firstTile)
                             }
@@ -146,10 +192,18 @@ fun LibraryScreen(onPlay: (Long) -> Unit, onOpenSettings: () -> Unit, onBack: ((
                                 Text("All games", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
                             }
                         }
-                        val gridGetsFocus = !(state.query.isBlank() && state.recent.isNotEmpty())
-                        itemsIndexed(state.visibleGames, key = { _, g -> g.game.id }) { i, g ->
-                            GameTile(g, onPlay = { onPlay(g.game.id) }, onLongPress = { vm.select(g) },
-                                modifier = if (i == 0 && gridGetsFocus) Modifier.focusRequester(firstTile) else Modifier)
+                        val gridGetsFocus = !state.showRecentStrip
+                        val visible = state.visibleGames
+                        if (visible.isEmpty() && state.query.isNotBlank()) {
+                            item(span = { GridItemSpan(maxLineSpan) }, key = "nomatch") {
+                                Text("No games match \"${state.query.trim()}\".", style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(16.dp))
+                            }
+                        }
+                        itemsIndexed(visible, key = { _, g -> g.game.id }) { i, g ->
+                            val m = if (i == 0 && gridGetsFocus) Modifier.focusRequester(firstTile) else Modifier
+                            if (list) GameRow(g, onPlay = { onPlay(g.game.id) }, onLongPress = { vm.select(g) }, modifier = m)
+                            else GameTile(g, onPlay = { onPlay(g.game.id) }, onLongPress = { vm.select(g) }, modifier = m)
                         }
                     }
                     if (state.selected == null) InitialFocus(firstTile)
@@ -207,8 +261,8 @@ private fun GameDetailsSheet(g: GameWithDiscs, vm: LibraryViewModel, onPlay: () 
                 Text(if (g.game.favorite) "Remove from favourites" else "Add to favourites")
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = { coverPicker.launchSafely(ctx, arrayOf("image/*")) }, modifier = Modifier.focusOutline().weight(1f)) { Text("Choose cover…") }
-                if (g.game.coverPath != null && g.game.coverPath != com.quillandcell.ps1.data.LibraryRepository.NO_COVER) OutlinedButton(onClick = { vm.clearCover(g) }, modifier = Modifier.focusOutline().weight(1f)) { Text("Remove cover") }
+                OutlinedButton(onClick = { coverPicker.launchSafely(ctx, arrayOf("image/*")) }, modifier = Modifier.focusOutline().weight(1f)) { Text("Set cover…") }
+                vm.coverAction(g)?.let { act -> OutlinedButton(onClick = { vm.coverAction(g, act) }, modifier = Modifier.focusOutline().weight(1f)) { Text(act.label) } }
             }
             Text("Memory card", style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {

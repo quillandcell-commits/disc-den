@@ -1,0 +1,229 @@
+Disc Den store listing translations
+
+=== Spanish (Latin America) – es-419 ===
+App name: Disc Den: Emulador PS1 y PSX
+Short description: Juega tus copias de juegos de PS1: ZIP, CHD, multidisco y controles.
+Full description:
+Disc Den ejecuta los discos de juegos en formato PS1 que ya tienes: rápido, limpio y sin configuración. Una sola compra, todo incluido.
+
+★ Elige tu carpeta y listo: encuentra .chd, .pbp, .cue/.bin, .iso, .m3u y juegos comprimidos (.zip / .7z) y agrupa los juegos de varios discos en una sola ficha
+★ Una biblioteca a la altura: vista de cuadrícula con portadas o de lista, búsqueda y orden A–Z, jugados recientemente, más jugados o añadidos recientemente. Portadas de tus propias imágenes, del arte dentro de los archivos .pbp o, si quieres, descargadas para tus juegos
+★ Multidisco sin complicaciones: cuando el juego pida el siguiente disco, abre el menú y toca "Disco 2"
+★ Controles que se sienten bien: control en pantalla personalizable con sticks analógicos, combos y turbo, controles Bluetooth / USB (Xbox, 8BitDo, Backbone) con vibración doble, hasta 4 jugadores con multitap, y abre juegos desde ES-DE, Daijisho o Beacon
+★ Guarda donde quieras: estados con miniaturas, tarjetas de memoria por juego (.srm, .mcd, .mcr, .gme), copia de seguridad con un toque y copias automáticas
+★ Trucos GameShark / Action Replay por juego
+★ Imagen y velocidad: resolución interna 2×, filtros scanlines y CRT, avance rápido hasta 4×, rebobinar y carga rápida de CD
+★ BIOS opcional: un reemplazo de BIOS de código abierto integrado arranca la mayoría de los juegos; puedes importar la de tu propia consola
+★ Software honesto: descarga opcional de portadas; sin anuncios, sin rastreo, sin cuentas
+
+Disc Den NO incluye juegos, archivos BIOS ni portadas. Usa contenido que poseas legalmente. Basado en el emulador de código abierto PCSX-ReARMed (GPL); el código fuente completo está en la pantalla de licencias de la app.
+Disc Den no está afiliado, respaldado ni patrocinado por Sony Interactive Entertainment. "PlayStation" y "PS1" son marcas comerciales de sus respectivos dueños y se usan aquí solo para describir la compatibilidad.
+
+=== Spanish (United States) – es-US ===
+App name: Disc Den: Emulador PS1 y PSX
+Short description: Juega tus copias de juegos de PS1: ZIP, CHD, multidisco y controles.
+Full description:
+Disc Den ejecuta los discos de juegos en formato PS1 que ya tienes: rápido, limpio y sin configuración. Una sola compra, todo incluido.
+
+★ Elige tu carpeta y listo: encuentra .chd, .pbp, .cue/.bin, .iso, .m3u y juegos comprimidos (.zip / .7z) y agrupa los juegos de varios discos en una sola ficha
+★ Una biblioteca a la altura: vista de cuadrícula con portadas o de lista, búsqueda y orden A–Z, jugados recientemente, más jugados o añadidos recientemente. Portadas de tus propias imágenes, del arte dentro de los archivos .pbp o, si quieres, descargadas para tus juegos
+★ Multidisco sin complicaciones: cuando el juego pida el siguiente disco, abre el menú y toca "Disco 2"
+★ Controles que se sienten bien: control en pantalla personalizable con sticks analógicos, combos y turbo, controles Bluetooth / USB (Xbox, 8BitDo, Backbone) con vibración doble, hasta 4 jugadores con multitap, y abre juegos desde ES-DE, Daijisho o Beacon
+★ Guarda donde quieras: estados con miniaturas, tarjetas de memoria por juego (.srm, .mcd, .mcr, .gme), copia de seguridad con un toque y copias automáticas
+★ Trucos GameShark / Action Replay por juego
+★ Imagen y velocidad: resolución interna 2×, filtros scanlines y CRT, avance rápido hasta 4×, rebobinar y carga rápida de CD
+★ BIOS opcional: un reemplazo de BIOS de código abierto integrado arranca la mayoría de los juegos; puedes importar la de tu propia consola
+★ Software honesto: descarga opcional de portadas; sin anuncios, sin rastreo, sin cuentas
+
+Disc Den NO incluye juegos, archivos BIOS ni portadas. Usa contenido que poseas legalmente. Basado en el emulador de código abierto PCSX-ReARMed (GPL); el código fuente completo está en la pantalla de licencias de la app.
+Disc Den no está afiliado, respaldado ni patrocinado por Sony Interactive Entertainment. "PlayStation" y "PS1" son marcas comerciales de sus respectivos dueños y se usan aquí solo para describir la compatibilidad.
+
+=== Spanish (Spain) – es-ES ===
+App name: Disc Den: Emulador PS1 y PSX
+Short description: Juega a tus copias de juegos de PS1: ZIP, CHD, multidisco y mandos.
+Full description:
+Disc Den ejecuta los discos de juegos en formato PS1 que ya tienes: rápido, limpio y sin configuración. Una sola compra, todo incluido.
+
+★ Elige tu carpeta y listo: encuentra .chd, .pbp, .cue/.bin, .iso, .m3u y juegos comprimidos (.zip / .7z) y agrupa los juegos de varios discos en una sola ficha
+★ Una biblioteca a la altura: vista de cuadrícula con carátulas o de lista, búsqueda y orden A–Z, jugados recientemente, más jugados o añadidos recientemente. Carátulas de tus propias imágenes, del arte dentro de los archivos .pbp o, si quieres, descargadas para tus juegos
+★ Multidisco sin complicaciones: cuando el juego pida el siguiente disco, abre el menú y toca "Disco 2"
+★ Controles que responden: mando en pantalla personalizable con sticks analógicos, combos y turbo, mandos Bluetooth / USB (Xbox, 8BitDo, Backbone) con vibración doble, hasta 4 jugadores con multitap, y abre juegos desde ES-DE, Daijisho o Beacon
+★ Guarda donde quieras: estados con miniaturas, tarjetas de memoria por juego (.srm, .mcd, .mcr, .gme), copia de seguridad con un toque y copias automáticas
+★ Trucos GameShark / Action Replay por juego
+★ Imagen y velocidad: resolución interna 2×, filtros scanlines y CRT, avance rápido hasta 4×, rebobinado y carga rápida de CD
+★ BIOS opcional: un reemplazo de BIOS de código abierto integrado arranca la mayoría de los juegos; puedes importar la de tu propia consola
+★ Software honesto: descarga opcional de carátulas; sin anuncios, sin rastreo, sin cuentas
+
+Disc Den NO incluye juegos, archivos BIOS ni carátulas. Usa contenido que poseas legalmente. Basado en el emulador de código abierto PCSX-ReARMed (GPL); el código fuente completo está en la pantalla de licencias de la app.
+Disc Den no está afiliado, respaldado ni patrocinado por Sony Interactive Entertainment. "PlayStation" y "PS1" son marcas comerciales de sus respectivos propietarios y se usan aquí solo para describir la compatibilidad.
+
+=== Portuguese (Brazil) – pt-BR ===
+App name: Disc Den: Emulador PS1 e PSX
+Short description: Jogue seus backups de jogos de PS1: ZIP, CHD, multidisco e controles.
+Full description:
+O Disc Den roda os discos de jogos no formato PS1 que você já tem: rápido, limpo e sem configuração. Uma única compra, tudo incluído.
+
+★ Escolha sua pasta e pronto: encontra .chd, .pbp, .cue/.bin, .iso, .m3u e jogos compactados (.zip / .7z) e agrupa jogos de vários discos em um só bloco
+★ Uma biblioteca caprichada: visualização em grade com capas ou em lista, busca e ordenação A–Z, jogados recentemente, mais jogados ou adicionados recentemente. Capas das suas próprias imagens, da arte dentro dos arquivos .pbp ou, se quiser, baixadas para os seus jogos
+★ Multidisco sem dor de cabeça: quando o jogo pedir o próximo disco, abra o menu e toque em "Disco 2"
+★ Controles que funcionam bem: controle na tela personalizável com analógicos, combos e turbo, controles Bluetooth / USB (Xbox, 8BitDo, Backbone) com vibração dupla, até 4 jogadores com multitap, e abra jogos pelo ES-DE, Daijisho ou Beacon
+★ Salve em qualquer lugar: save states com miniaturas, memory cards por jogo (.srm, .mcd, .mcr, .gme), backup com um toque e backups automáticos
+★ Trapaças GameShark / Action Replay por jogo
+★ Imagem e velocidade: resolução interna 2×, filtros scanlines e CRT, avanço rápido até 4×, rebobinar e carregamento rápido de CD
+★ BIOS opcional: uma substituta de BIOS de código aberto embutida inicia a maioria dos jogos; você pode importar a do seu próprio console
+★ Software honesto: download opcional de capas; sem anúncios, sem rastreamento, sem contas
+
+O Disc Den NÃO inclui jogos, arquivos BIOS nem capas. Use conteúdo que você possui legalmente. Baseado no emulador de código aberto PCSX-ReARMed (GPL); o código-fonte completo está na tela de licenças do app.
+O Disc Den não é afiliado, endossado nem patrocinado pela Sony Interactive Entertainment. "PlayStation" e "PS1" são marcas registradas de seus respectivos donos e são usadas aqui apenas para descrever a compatibilidade.
+
+=== French (France) – fr-FR ===
+App name: Disc Den: Émulateur PS1 & PSX
+Short description: Jouez à vos sauvegardes de jeux PS1 : ZIP, CHD, multidisque et manettes.
+Full description:
+Disc Den lance les disques de jeux au format PS1 que vous possédez déjà : rapide, propre et sans réglage. Un seul achat, tout est inclus.
+
+★ Choisissez votre dossier, c'est tout : il trouve .chd, .pbp, .cue/.bin, .iso, .m3u et les jeux compressés (.zip / .7z) et regroupe les jeux multidisques en une seule vignette
+★ Une bibliothèque soignée : grille de jaquettes ou liste compacte, recherche et tri A–Z, joués récemment, les plus joués ou ajoutés récemment. Jaquettes issues de vos propres images, de l'illustration intégrée aux fichiers .pbp ou, si vous le souhaitez, téléchargées pour vos jeux
+★ Multidisque sans prise de tête : quand le jeu demande le disque suivant, ouvrez le menu et touchez « Disque 2 »
+★ Des commandes agréables : manette à l'écran personnalisable avec sticks analogiques, combos et turbo, manettes Bluetooth / USB (Xbox, 8BitDo, Backbone) avec double vibration, jusqu'à 4 joueurs avec multitap, lancement depuis ES-DE, Daijisho ou Beacon
+★ Sauvegardez partout : états avec miniatures, cartes mémoire par jeu (.srm, .mcd, .mcr, .gme), sauvegarde en un geste et sauvegardes automatiques
+★ Codes GameShark / Action Replay par jeu
+★ Image et vitesse : résolution interne 2×, filtres scanlines et CRT, avance rapide jusqu'à 4×, retour arrière et chargement CD rapide
+★ BIOS facultatif : un BIOS de remplacement libre intégré lance la plupart des jeux ; vous pouvez importer celui de votre propre console
+★ Un logiciel honnête : téléchargement facultatif des jaquettes ; pas de publicité, pas de pistage, pas de compte
+
+Disc Den n'inclut AUCUN jeu, fichier BIOS ni jaquette. Utilisez uniquement du contenu que vous possédez légalement. Basé sur l'émulateur libre PCSX-ReARMed (GPL) ; le code source complet est accessible depuis l'écran des licences de l'app.
+Disc Den n'est ni affilié, ni approuvé, ni sponsorisé par Sony Interactive Entertainment. « PlayStation » et « PS1 » sont des marques de leurs propriétaires respectifs, utilisées ici uniquement pour décrire la compatibilité.
+
+=== German – de-DE ===
+App name: Disc Den: PS1- & PSX-Emulator
+Short description: Spiele deine PS1-Spielsicherungen: ZIP, CHD, Multi-Disc und Controller.
+Full description:
+Disc Den spielt die PS1-Spieldiscs, die du schon besitzt: schnell, sauber und ohne Einrichtung. Ein Kauf, alles inklusive.
+
+★ Ordner wählen, fertig: findet .chd, .pbp, .cue/.bin, .iso, .m3u und gepackte Spiele (.zip / .7z) und fasst Spiele mit mehreren Discs zu einer Kachel zusammen
+★ Eine Bibliothek, die sich sehen lässt: Cover-Raster oder kompakte Liste, Suche und Sortierung nach A–Z, zuletzt gespielt, meistgespielt oder zuletzt hinzugefügt. Cover aus deinen eigenen Bildern, aus der Grafik in .pbp-Dateien oder auf Wunsch für deine Spiele heruntergeladen
+★ Mehrere Discs ohne Aufwand: Wenn das Spiel die nächste Disc verlangt, öffne das Menü und tippe auf „Disc 2"
+★ Steuerung, die sich gut anfühlt: anpassbarer Bildschirm-Controller mit Analogsticks, Kombos und Turbo, Bluetooth- / USB-Controller (Xbox, 8BitDo, Backbone) mit Dual-Vibration, bis zu 4 Spieler per Multitap, Start direkt aus ES-DE, Daijisho oder Beacon
+★ Überall speichern: Speicherstände mit Vorschaubildern, Memory Cards pro Spiel (.srm, .mcd, .mcr, .gme), Sicherung mit einem Tippen und automatische Sicherungen
+★ GameShark- / Action-Replay-Cheats pro Spiel
+★ Bild und Tempo: 2× interne Auflösung, Scanline- und CRT-Filter, Vorspulen bis 4×, Zurückspulen und schnelles CD-Laden
+★ BIOS optional: Ein integrierter Open-Source-BIOS-Ersatz startet die meisten Spiele; du kannst das deiner eigenen Konsole importieren
+★ Ehrliche Software: optionaler Cover-Download; keine Werbung, kein Tracking, kein Konto
+
+Disc Den enthält KEINE Spiele, BIOS-Dateien oder Cover. Verwende nur Inhalte, die du rechtmäßig besitzt. Basiert auf dem Open-Source-Emulator PCSX-ReARMed (GPL); der vollständige Quellcode ist über den Lizenzbildschirm der App erreichbar.
+Disc Den steht in keiner Verbindung zu Sony Interactive Entertainment und wird von Sony weder unterstützt noch gesponsert. „PlayStation" und „PS1" sind Marken ihrer jeweiligen Inhaber und werden hier nur zur Beschreibung der Kompatibilität verwendet.
+
+=== Italian – it-IT ===
+App name: Disc Den: Emulatore PS1 e PSX
+Short description: Gioca i backup dei tuoi giochi PS1: ZIP, CHD, multidisco e controller.
+Full description:
+Disc Den avvia i dischi di gioco in formato PS1 che possiedi già: veloce, pulito e senza configurazione. Un solo acquisto, tutto incluso.
+
+★ Scegli la cartella ed è fatta: trova .chd, .pbp, .cue/.bin, .iso, .m3u e giochi compressi (.zip / .7z) e raggruppa i giochi su più dischi in un'unica scheda
+★ Una libreria all'altezza: griglia di copertine o elenco compatto, ricerca e ordinamento A–Z, giocati di recente, più giocati o aggiunti di recente. Copertine dalle tue immagini, dalla grafica nei file .pbp o, se vuoi, scaricate per i tuoi giochi
+★ Multidisco senza complicazioni: quando il gioco chiede il disco successivo, apri il menu e tocca "Disco 2"
+★ Comandi piacevoli: controller su schermo personalizzabile con stick analogici, combo e turbo, controller Bluetooth / USB (Xbox, 8BitDo, Backbone) con doppia vibrazione, fino a 4 giocatori con multitap, avvio da ES-DE, Daijisho o Beacon
+★ Salva ovunque: salvataggi rapidi con miniature, memory card per gioco (.srm, .mcd, .mcr, .gme), backup con un tocco e backup automatici
+★ Trucchi GameShark / Action Replay per gioco
+★ Immagine e velocità: risoluzione interna 2×, filtri scanline e CRT, avanti veloce fino a 4×, riavvolgimento e caricamento CD rapido
+★ BIOS facoltativo: un sostituto open source del BIOS integrato avvia la maggior parte dei giochi; puoi importare quello della tua console
+★ Software onesto: download facoltativo delle copertine; niente pubblicità, niente tracciamento, nessun account
+
+Disc Den NON include giochi, file BIOS né copertine. Usa solo contenuti che possiedi legalmente. Basato sull'emulatore open source PCSX-ReARMed (GPL); il codice sorgente completo è disponibile dalla schermata delle licenze dell'app.
+Disc Den non è affiliato, approvato né sponsorizzato da Sony Interactive Entertainment. "PlayStation" e "PS1" sono marchi dei rispettivi proprietari e sono usati qui solo per descrivere la compatibilità.
+
+=== Japanese – ja-JP ===
+App name: Disc Den: PS1エミュレーター
+Short description: 自分のPS1ゲームのバックアップをプレイ。ZIP、CHD、複数ディスク、コントローラー対応。
+Full description:
+Disc Denは、あなたが持っているPS1形式のゲームディスクを、速く、すっきり、設定なしで遊べるエミュレーターです。買い切りで全機能。
+
+★ フォルダを選ぶだけ：.chd、.pbp、.cue/.bin、.iso、.m3u、圧縮ゲーム（.zip / .7z）を検出。複数ディスクのゲームは1つにまとめて表示
+★ 見やすいライブラリ：カバー付きのグリッド表示とリスト表示、検索、名前順・最近遊んだ順・プレイ時間順・追加順の並べ替え。カバーは自分の画像、.pbpファイル内のアート、または任意のダウンロードから
+★ 複数ディスクも簡単：次のディスクを求められたら、メニューを開いて「ディスク2」をタップするだけ
+★ 気持ちいい操作：アナログスティック、コンボ、連射付きのカスタマイズ可能な画面コントローラー。Bluetooth・USBコントローラー（Xbox、8BitDo、Backbone）はデュアル振動対応、マルチタップで最大4人、ES-DE・Daijisho・Beaconから起動
+★ どこでもセーブ：サムネイル付きステートセーブ、ゲームごとのメモリーカード（.srm、.mcd、.mcr、.gme）、ワンタップバックアップと自動バックアップ
+★ ゲームごとのGameShark / Action Replayチート
+★ 画質とスピード：内部解像度2倍、スキャンライン・CRTフィルター、最大4倍の早送り、巻き戻し、CD高速読み込み
+★ BIOSは任意：内蔵のオープンソース互換BIOSでほとんどのゲームが起動。自分の本体から吸い出したBIOSも読み込めます
+★ 誠実なソフト：カバーアートのダウンロードは任意。広告なし、トラッキングなし、アカウント不要
+
+Disc Denにはゲーム、BIOSファイル、カバー画像は含まれていません。正規に所有しているコンテンツのみを使用してください。オープンソースのPCSX-ReARMedエミュレーター（GPL）をベースにしており、完全なソースコードはアプリのオープンソースライセンス画面から入手できます。
+Disc DenはSony Interactive Entertainmentとは提携しておらず、承認や後援も受けていません。「PlayStation」「PS1」は各権利者の商標であり、互換性の説明のためにのみ使用しています。
+
+=== Korean (South Korea) – ko-KR ===
+App name: Disc Den: PS1 에뮬레이터
+Short description: 내 PS1 게임 백업을 플레이하세요. ZIP, CHD, 멀티 디스크, 컨트롤러 지원.
+Full description:
+Disc Den은 이미 가지고 있는 PS1 형식 게임 디스크를 빠르고 깔끔하게, 설정 없이 실행합니다. 한 번 구매로 모든 기능.
+
+★ 폴더만 고르면 끝: .chd, .pbp, .cue/.bin, .iso, .m3u와 압축 게임(.zip / .7z)을 찾아 여러 디스크 게임을 하나로 묶어 표시
+★ 보기 좋은 라이브러리: 커버 그리드 보기와 목록 보기, 검색, 이름순·최근 플레이순·플레이 시간순·최근 추가순 정렬. 커버는 내 이미지, .pbp 파일에 들어 있는 아트, 또는 선택 시 다운로드로 표시
+★ 멀티 디스크도 간편하게: 다음 디스크를 요구하면 메뉴를 열고 "디스크 2"를 탭하면 끝
+★ 손에 착 붙는 조작: 아날로그 스틱, 콤보, 연사가 있는 맞춤형 화면 컨트롤러, 듀얼 진동을 지원하는 블루투스·USB 컨트롤러(Xbox, 8BitDo, Backbone), 멀티탭으로 최대 4인, ES-DE·Daijisho·Beacon에서 바로 실행
+★ 어디서나 저장: 썸네일이 있는 세이브 스테이트, 게임별 메모리 카드(.srm, .mcd, .mcr, .gme), 원탭 백업과 자동 백업
+★ 게임별 GameShark / Action Replay 치트
+★ 화질과 속도: 내부 해상도 2배, 스캔라인·CRT 필터, 최대 4배 빨리 감기, 되감기, 빠른 CD 로딩
+★ BIOS는 선택 사항: 내장된 오픈 소스 대체 BIOS로 대부분의 게임이 실행되며, 직접 소유한 기기의 BIOS도 가져올 수 있습니다
+★ 정직한 소프트웨어: 커버 아트 다운로드는 선택 사항, 광고 없음, 추적 없음, 계정 없음
+
+Disc Den에는 게임, BIOS 파일, 박스 아트가 포함되어 있지 않습니다. 합법적으로 소유한 콘텐츠만 사용하세요. 오픈 소스 PCSX-ReARMed 에뮬레이터(GPL)를 기반으로 하며, 전체 소스 코드는 앱의 오픈 소스 라이선스 화면에서 확인할 수 있습니다.
+Disc Den은 Sony Interactive Entertainment와 제휴하거나 승인 또는 후원을 받지 않았습니다. "PlayStation"과 "PS1"은 각 소유자의 상표이며 호환성을 설명하기 위해서만 사용됩니다.
+
+=== Indonesian – id ===
+App name: Disc Den: Emulator PS1 & PSX
+Short description: Mainkan cadangan game PS1 milikmu: ZIP, CHD, multi-disk, dan kontroler.
+Full description:
+Disc Den menjalankan disk game format PS1 yang sudah kamu miliki: cepat, rapi, dan tanpa pengaturan. Sekali beli, semua termasuk.
+
+★ Pilih folder, selesai: menemukan .chd, .pbp, .cue/.bin, .iso, .m3u, dan game terkompresi (.zip / .7z), serta menggabungkan game multi-disk dalam satu ubin
+★ Perpustakaan yang rapi: tampilan kisi sampul atau daftar ringkas, pencarian, dan urutan A–Z, terakhir dimainkan, paling sering dimainkan, atau terakhir ditambahkan. Sampul dari gambarmu sendiri, dari gambar di dalam file .pbp, atau jika kamu mau, diunduh untuk game-mu
+★ Multi-disk tanpa repot: saat game meminta disk berikutnya, buka menu dan ketuk "Disk 2"
+★ Kontrol yang terasa pas: kontroler layar yang bisa diatur dengan stik analog, kombo, dan turbo, kontroler Bluetooth / USB (Xbox, 8BitDo, Backbone) dengan getar ganda, hingga 4 pemain dengan multitap, dan buka game dari ES-DE, Daijisho, atau Beacon
+★ Simpan di mana saja: save state dengan gambar mini, memory card per game (.srm, .mcd, .mcr, .gme), cadangan sekali ketuk, dan cadangan otomatis
+★ Cheat GameShark / Action Replay per game
+★ Gambar dan kecepatan: resolusi internal 2×, filter scanline dan CRT, percepat hingga 4×, rewind, dan muat CD cepat
+★ BIOS opsional: pengganti BIOS open source bawaan menjalankan sebagian besar game; kamu bisa mengimpor BIOS dari konsolmu sendiri
+★ Software yang jujur: unduhan sampul opsional; tanpa iklan, tanpa pelacakan, tanpa akun
+
+Disc Den TIDAK menyertakan game, file BIOS, atau sampul. Gunakan konten yang kamu miliki secara sah. Dibangun di atas emulator open source PCSX-ReARMed (GPL); kode sumber lengkap tersedia dari layar lisensi di aplikasi.
+Disc Den tidak berafiliasi dengan, didukung, atau disponsori oleh Sony Interactive Entertainment. "PlayStation" dan "PS1" adalah merek dagang dari pemiliknya masing-masing dan hanya digunakan untuk menjelaskan kompatibilitas.
+
+=== Turkish – tr-TR ===
+App name: Disc Den: PS1 ve PSX Emülatörü
+Short description: PS1 oyun yedeklerini oyna: ZIP, CHD, çoklu disk ve kontrolcü desteği.
+Full description:
+Disc Den, sahip olduğun PS1 formatındaki oyun disklerini hızlı, sade ve kurulumsuz oynatır. Tek satın alma, her şey dahil.
+
+★ Klasörünü seç, bitti: .chd, .pbp, .cue/.bin, .iso, .m3u ve sıkıştırılmış oyunları (.zip / .7z) bulur, çok diskli oyunları tek kutuda toplar
+★ Göze hoş gelen kütüphane: kapaklı ızgara veya kompakt liste görünümü, arama ve A–Z, son oynanan, en çok oynanan ya da son eklenen sıralaması. Kapaklar kendi görsellerinden, .pbp dosyalarındaki görselden veya istersen oyunların için indirilir
+★ Zahmetsiz çoklu disk: oyun sonraki diski istediğinde menüyü aç ve "Disk 2"ye dokun
+★ İyi hissettiren kontroller: analog çubuklu, kombolu ve turbolu özelleştirilebilir ekran kontrolcüsü, çift titreşimli Bluetooth / USB kontrolcüler (Xbox, 8BitDo, Backbone), multitap ile 4 oyuncuya kadar, ES-DE, Daijisho veya Beacon'dan başlatma
+★ Her yerde kaydet: küçük resimli durum kayıtları, oyun başına hafıza kartları (.srm, .mcd, .mcr, .gme), tek dokunuşla yedekleme ve otomatik yedekler
+★ Oyun başına GameShark / Action Replay hileleri
+★ Görüntü ve hız: 2× dahili çözünürlük, scanline ve CRT filtreleri, 4×'e kadar hızlı ileri, geri sarma ve hızlı CD yükleme
+★ BIOS isteğe bağlı: dahili açık kaynaklı BIOS alternatifi çoğu oyunu başlatır; kendi konsolunun BIOS'unu da içe aktarabilirsin
+★ Dürüst yazılım: isteğe bağlı kapak indirme; reklam yok, takip yok, hesap yok
+
+Disc Den oyun, BIOS dosyası veya kapak görseli İÇERMEZ. Yalnızca yasal olarak sahip olduğun içeriği kullan. Açık kaynaklı PCSX-ReARMed emülatörü (GPL) üzerine kuruludur; tam kaynak kodu uygulamanın lisans ekranından erişilebilir.
+Disc Den, Sony Interactive Entertainment ile bağlantılı değildir; onun tarafından onaylanmamış veya desteklenmemiştir. "PlayStation" ve "PS1" ilgili sahiplerinin ticari markalarıdır ve burada yalnızca uyumluluğu açıklamak için kullanılır.
+
+=== Polish – pl-PL ===
+App name: Disc Den: Emulator PS1 i PSX
+Short description: Graj w kopie swoich gier na PS1: ZIP, CHD, wiele płyt i kontrolery.
+Full description:
+Disc Den uruchamia płyty z grami w formacie PS1, które już masz: szybko, przejrzyście i bez konfiguracji. Jeden zakup, wszystko w zestawie.
+
+★ Wybierz folder i gotowe: znajduje pliki .chd, .pbp, .cue/.bin, .iso, .m3u oraz spakowane gry (.zip / .7z) i łączy gry na kilku płytach w jeden kafelek
+★ Biblioteka z prawdziwego zdarzenia: siatka okładek lub zwarta lista, wyszukiwanie i sortowanie A–Z, ostatnio grane, najczęściej grane lub ostatnio dodane. Okładki z twoich własnych obrazów, z grafiki w plikach .pbp lub, jeśli chcesz, pobrane dla twoich gier
+★ Wiele płyt bez kłopotu: gdy gra poprosi o kolejną płytę, otwórz menu i dotknij „Płyta 2"
+★ Wygodne sterowanie: konfigurowalny kontroler ekranowy z gałkami analogowymi, kombinacjami i turbo, kontrolery Bluetooth / USB (Xbox, 8BitDo, Backbone) z podwójnymi wibracjami, do 4 graczy z multitapem, uruchamianie z ES-DE, Daijisho lub Beacon
+★ Zapisuj wszędzie: stany gry z miniaturami, karty pamięci dla każdej gry (.srm, .mcd, .mcr, .gme), kopia zapasowa jednym dotknięciem i automatyczne kopie
+★ Kody GameShark / Action Replay dla każdej gry
+★ Obraz i szybkość: rozdzielczość wewnętrzna 2×, filtry scanline i CRT, przewijanie do 4×, cofanie czasu i szybkie wczytywanie CD
+★ BIOS opcjonalny: wbudowany zamiennik BIOS-u open source uruchamia większość gier; możesz zaimportować BIOS z własnej konsoli
+★ Uczciwe oprogramowanie: opcjonalne pobieranie okładek; bez reklam, bez śledzenia, bez kont
+
+Disc Den NIE zawiera gier, plików BIOS ani okładek. Używaj tylko treści, które posiadasz legalnie. Oparty na otwartym emulatorze PCSX-ReARMed (GPL); pełny kod źródłowy jest dostępny na ekranie licencji w aplikacji.
+Disc Den nie jest powiązany z Sony Interactive Entertainment ani przez nią wspierany czy sponsorowany. „PlayStation" i „PS1" są znakami towarowymi ich właścicieli i są używane tutaj wyłącznie do opisu zgodności.

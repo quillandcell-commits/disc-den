@@ -337,10 +337,36 @@ fun SettingsScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit, onOpenDiagnos
                             "start instantly, with no unzipping.", style = MaterialTheme.typography.bodySmall)
                     }
 
-                    Section("Cover images (optional)") {
-                        Text("Disc Den uses your own cover pictures automatically: an image next to a game with the same " +
-                            "name (Game.chd + Game.png), a cover.jpg in a game's own folder, or a \"covers\" / \"boxart\" " +
-                            "folder inside your game folder. Nothing is downloaded.", style = MaterialTheme.typography.bodySmall)
+                    Section("Cover art") {
+                        val coverState by app.covers.state.collectAsStateWithLifecycle()
+                        var cacheRefresh by remember { mutableStateOf(0) }
+                        val cacheBytes by produceState(0L, cacheRefresh, coverState.running) {
+                            value = withContext(Dispatchers.IO) { app.covers.cacheBytes() }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Download cover art", style = MaterialTheme.typography.bodyLarge)
+                                Text("Box art from the libretro-thumbnails collection. Only game names are sent, to fetch " +
+                                    "images. No accounts or tracking. Covers download on Wi-Fi and are saved on this phone, " +
+                                    "so each one downloads once.", style = MaterialTheme.typography.bodySmall)
+                            }
+                            Switch(checked = coverState.enabled && coverState.asked, onCheckedChange = { app.covers.setEnabled(it) },
+                                modifier = Modifier.focusOutline())
+                        }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { scope.launch { val m = app.covers.refresh(); if (m.isNotEmpty()) snackbar.showSnackbar(m); cacheRefresh++ } },
+                                enabled = !coverState.running, modifier = Modifier.focusOutline()) {
+                                Text(if (coverState.running) "Refreshing…" else "Refresh covers")
+                            }
+                            OutlinedButton(onClick = { scope.launch { app.covers.clearCache(); cacheRefresh++; snackbar.showSnackbar("Cover cache cleared") } },
+                                enabled = !coverState.running && cacheBytes > 0, modifier = Modifier.focusOutline()) {
+                                Text("Clear cover cache" + if (cacheBytes > 0) " (${android.text.format.Formatter.formatShortFileSize(context, cacheBytes)})" else "")
+                            }
+                        }
+                        Text("Your own pictures always come first: an image next to a game with the same name " +
+                            "(Game.chd + Game.png), a cover.jpg in a game's own folder, or a \"covers\" / \"boxart\" " +
+                            "folder inside your game folder. Long-press a game to set or reset its cover.",
+                            style = MaterialTheme.typography.bodySmall)
                         Text(
                             if (coversFolder == null) "You can also add a separate folder of covers — for example the one " +
                                 "ES-DE downloads into (ES-DE/downloaded_media/psx/covers)."
@@ -406,7 +432,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit, onOpenDiagnos
                             runCatching { context.startActivity(i) }
                         }, modifier = Modifier.focusOutline().fillMaxWidth()) { Text("Contact support") }
                         Text("Disc Den $version · Quill and Cell LLC", style = MaterialTheme.typography.bodySmall)
-                        Text("No ads, no tracking, no accounts. Disc Den has no internet permission. " +
+                        Text("No ads, no tracking, no accounts. Disc Den only goes online to download cover art, and only if you allow it. " +
                             "No games, BIOS or box art are included — use your own legally obtained files.",
                             style = MaterialTheme.typography.bodySmall)
                     }

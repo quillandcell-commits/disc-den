@@ -12,6 +12,7 @@ build/
 keystore.properties
 *.keystore
 store-assets/screenshots/raw/
+store-assets/screenshots/raw*/
 # never commit user files
 *.chd
 *.cue
@@ -25,3 +26,4 @@ store-assets/screenshots/raw/
 /app/release/
 *.aab
 *.apk
+.kotlin/

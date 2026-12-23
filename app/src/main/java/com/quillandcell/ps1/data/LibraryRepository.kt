@@ -188,7 +188,9 @@ class LibraryRepository(
     /** id + group key of every game (backup restore maps state folders back to games). */
     suspend fun allGames() = dao.allGameKeys()
 
-    /** Copies a user-picked image (downscaled JPEG) as the game's cover. No box art is ever fetched. */
+    private val coverCache get() = File(app.filesDir, COVER_CACHE_DIR)
+
+    /** Copies a user-picked image (downscaled JPEG) as the game's cover ("Set cover…"). Always wins. */
     suspend fun setCover(gameId: Long, image: Uri): Boolean = withContext(Dispatchers.IO) {
         val g = dao.game(gameId) ?: return@withContext false
         val bmp = runCatching { decodeScaled(image, 600) }.getOrNull() ?: return@withContext false
@@ -196,25 +198,25 @@ class LibraryRepository(
         // new file name each time so the UI reloads it
         val out = File(dir, "${LaunchPlan.memoryCardName(g.game.groupKey).removeSuffix(".srm")}_${System.currentTimeMillis()}.jpg")
         out.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) }
-        g.game.coverPath?.let { File(it).delete() }
+        deleteOwnedCover(g.game.coverPath, coverCache)
         dao.setCover(gameId, out.absolutePath)
         true
     }
 
     /**
      * Gameplay cover: when the player leaves a game, its last frame becomes the tile art,
-     * unless they picked their own cover. It is their own play session, never fetched art.
+     * but only while the game has no better art (box art, an embedded icon, their own image).
      */
     suspend fun setAutoCover(gameId: Long, frame: android.graphics.Bitmap) = withContext(Dispatchers.IO) {
         val g = dao.game(gameId) ?: return@withContext
         val old = g.game.coverPath
-        if (old != null && !File(old).name.startsWith(AUTO_COVER_PREFIX)) return@withContext   // user's choice wins
+        if (coverRank(old, coverCache) > RANK_AUTO) return@withContext   // any real art wins over a gameplay frame
         val scaled = if (frame.width > 600) android.graphics.Bitmap.createScaledBitmap(frame, 600, frame.height * 600 / frame.width, true) else frame
         val dir = File(app.filesDir, "covers").apply { mkdirs() }
         val out = File(dir, "$AUTO_COVER_PREFIX${LaunchPlan.memoryCardName(g.game.groupKey).removeSuffix(".srm")}_${System.currentTimeMillis()}.jpg")
         runCatching { out.outputStream().use { scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) } }
             .onFailure { out.delete(); return@withContext }
-        old?.let { File(it).delete() }
+        deleteOwnedCover(old, coverCache)
         dao.setCover(gameId, out.absolutePath)
     }
 
@@ -239,8 +241,8 @@ class LibraryRepository(
 
     /**
      * The player's own cover images (next to the games, in a covers-style subfolder, or in the
-     * separate covers folder) become tile art. Never replaces a cover they picked by hand; does
-     * replace an automatic gameplay cover. Nothing is downloaded.
+     * separate covers folder) become tile art. Never replaces a cover they picked by hand or art
+     * embedded in the game file; does replace downloaded box art and a gameplay cover.
      */
     private suspend fun importLocalCovers(folderId: Long, scan: LibraryScanner.Result, extra: List<CoverMatcher.Image>) {
         if (scan.images.isEmpty() && extra.isEmpty()) return
@@ -253,28 +255,31 @@ class LibraryRepository(
             val names = g.discs.map { it.relativePath } + listOfNotNull(g.playlist?.relativePath) + g.title
             val image = index.find(names, dir, perDir[dir] == 1) ?: continue
             val entity = dao.findGame(folderId, g.groupKey) ?: continue
-            val cur = entity.coverPath?.let(::File)
-            if (cur != null) {
-                val auto = cur.name.startsWith(AUTO_COVER_PREFIX)
-                val found = cur.name.startsWith(FOUND_COVER_PREFIX)
-                if (!auto && !found) continue                 // the player's own pick wins
-                if (found && cur.exists()) continue           // already imported
-            }
+            val cur = entity.coverPath?.takeIf { it != NO_COVER }?.let(::File)
+            val rank = coverRank(entity.coverPath, coverCache)
+            if (rank > RANK_FOUND) continue                                   // their own pick / embedded art wins
+            if (rank == RANK_FOUND && cur?.exists() == true) continue          // already imported
             val bmp = runCatching { decodeScaled(Uri.parse(image), 600) }.getOrNull() ?: continue
             val out = File(coversDir, "$FOUND_COVER_PREFIX${LaunchPlan.memoryCardName(g.groupKey).removeSuffix(".srm")}_${System.currentTimeMillis()}.jpg")
             if (runCatching { out.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) } }.isFailure) {
                 out.delete(); continue
             }
-            cur?.delete()
+            deleteOwnedCover(entity.coverPath, coverCache)
             dao.setCover(entity.id, out.absolutePath)
         }
     }
 
-    suspend fun clearCover(gameId: Long) = withContext(Dispatchers.IO) {
-        val cur = dao.game(gameId)?.game?.coverPath
-        cur?.let { File(it).delete() }
-        // Removing a cover found next to the game must stick (the next scan would find it again).
-        dao.setCover(gameId, if (cur != null && File(cur).name.startsWith(FOUND_COVER_PREFIX)) NO_COVER else null)
+    /**
+     * "Reset cover": forgets whatever cover the game has and lets the automatic sources choose again
+     * (embedded art, an image next to the game, downloaded box art, else the generated tile).
+     * Rescans the game's folder so a local image is found again; the caller then runs the cover pass.
+     */
+    suspend fun resetCover(gameId: Long): Unit = withContext(Dispatchers.IO) {
+        val g = dao.game(gameId)?.game ?: return@withContext
+        deleteOwnedCover(g.coverPath, coverCache)
+        dao.setCover(gameId, null)
+        rescan(listOf(g.folderId))
+        Unit
     }
 
     private fun decodeScaled(uri: Uri, maxSide: Int): android.graphics.Bitmap? {
@@ -296,7 +301,36 @@ class LibraryRepository(
     companion object {
         const val AUTO_COVER_PREFIX = "auto_"
         const val FOUND_COVER_PREFIX = "found_"   // the player's own image found next to the game
-        const val NO_COVER = "none"               // the player removed a found cover: keep the generated tile
+        const val NO_COVER = "none"               // older versions: the player removed a found cover
+        const val EMBEDDED_COVER_PREFIX = "emb_"  // ICON0 art inside the player's own .pbp
+        const val COVER_CACHE_DIR = "cover_cache" // downloaded box art, shared between games, kept until cleared
+
+        const val RANK_NONE = 0
+        const val RANK_AUTO = 1
+        const val RANK_DOWNLOADED = 2
+        const val RANK_FOUND = 3
+        const val RANK_EMBEDDED = 4
+        const val RANK_USER = 5
+
+        /** Where a cover came from, as a priority: a source only ever replaces a lower one. */
+        fun coverRank(path: String?, cacheDir: File): Int {
+            if (path == null || path == NO_COVER) return RANK_NONE
+            val f = File(path)
+            return when {
+                f.parentFile?.absolutePath == cacheDir.absolutePath -> RANK_DOWNLOADED
+                f.name.startsWith(AUTO_COVER_PREFIX) -> RANK_AUTO
+                f.name.startsWith(FOUND_COVER_PREFIX) -> RANK_FOUND
+                f.name.startsWith(EMBEDDED_COVER_PREFIX) -> RANK_EMBEDDED
+                else -> RANK_USER
+            }
+        }
+
+        /** Deletes a game's own cover file; downloaded covers are shared and only go with "Clear cover cache". */
+        fun deleteOwnedCover(path: String?, cacheDir: File) {
+            if (path == null || path == NO_COVER) return
+            val f = File(path)
+            if (f.parentFile?.absolutePath != cacheDir.absolutePath) f.delete()
+        }
     }
 }
 

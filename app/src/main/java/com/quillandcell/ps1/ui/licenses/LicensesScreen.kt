@@ -60,6 +60,8 @@ private val NOTICES = listOf(
         "https://commons.apache.org/"),
     Notice("XZ for Java (LZMA decoding)", "0BSD", "licenses/xz_java_0BSD.txt",
         "https://tukaani.org/xz/java.html"),
+    Notice("libretro-database PS1 name list (cover matching; adapted: names and serials only)", "CC-BY-SA-4.0",
+        "licenses/libretro_database_CC-BY-SA-4.0.txt", "https://github.com/libretro/libretro-database"),
 )
 
 /** Where THIS app's complete corresponding source is published (create before release). */

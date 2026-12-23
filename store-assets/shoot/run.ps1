@@ -9,6 +9,31 @@ $adb = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
 "=== run $(Get-Date) ===" | Out-File $log -Encoding utf8
 function L($s) { "$s" | Out-File $log -Append -Encoding utf8 }
 function A { & $adb @args 2>&1 | ForEach-Object { L $_ } }
+function DumpUi {
+  $tx = Join-Path $raw '_t.xml'
+  for ($i = 0; $i -lt 5; $i++) {
+    if (Test-Path $tx) { Remove-Item $tx -Force }
+    & $adb shell rm -f /sdcard/ddshoot/_t.xml 2>$null | Out-Null
+    A shell uiautomator dump /sdcard/ddshoot/_t.xml
+    A pull /sdcard/ddshoot/_t.xml $tx
+    if (Test-Path $tx) {
+      $raw0 = Get-Content $tx -Raw -Encoding UTF8
+      if ($raw0 -match "isn't responding|is not responding") {
+        [xml]$d0 = $raw0
+        $w = $d0.SelectNodes('//node') | Where-Object { $_.text -eq 'Wait' } | Select-Object -First 1
+        if ($w -ne $null) {
+          $m0 = [regex]::Match($w.bounds, '\[(\d+),(\d+)\]\[(\d+),(\d+)\]')
+          $x0 = [int](([int]$m0.Groups[1].Value + [int]$m0.Groups[3].Value) / 2); $y0 = [int](([int]$m0.Groups[2].Value + [int]$m0.Groups[4].Value) / 2)
+          L "dismissed a 'not responding' dialog (Wait)"; A shell input tap $x0 $y0
+          Start-Sleep -Seconds 3; continue
+        }
+      }
+      return $tx
+    }
+    Start-Sleep -Milliseconds 1500
+  }
+  return $tx
+}
 A devices
 A shell mkdir -p /sdcard/ddshoot
 $abort = $false
@@ -26,9 +51,7 @@ foreach ($line in Get-Content (Join-Path $here 'steps.txt')) {
     'pull' { $p = $rest.Split('|'); A pull $p[0].Trim() (Join-Path $proj $p[1].Trim()) }
     'push' { $p = $rest.Split('|'); A push (Join-Path $proj $p[0].Trim()) $p[1].Trim() }
     'tapt' {
-      A shell uiautomator dump /sdcard/ddshoot/_t.xml
-      $tx = Join-Path $raw '_t.xml'
-      A pull /sdcard/ddshoot/_t.xml $tx
+      $tx = DumpUi
       [xml]$doc = Get-Content $tx -Encoding UTF8
       $n = $doc.SelectNodes('//node') | Where-Object { $_.text -eq $rest } | Select-Object -First 1
       if ($n -eq $null) { $n = $doc.SelectNodes('//node') | Where-Object { $_.text -like "*$rest*" } | Select-Object -First 1 }
@@ -39,10 +62,64 @@ foreach ($line in Get-Content (Join-Path $here 'steps.txt')) {
         L "tap '$rest' at $x $y"; A shell input tap $x $y
       }
     }
+    'scrollto' {
+      $found = $false
+      for ($k = 0; $k -lt 8; $k++) {
+        $tx = DumpUi
+        [xml]$doc = Get-Content $tx -Encoding UTF8
+        $n = $doc.SelectNodes('//node') | Where-Object { $_.text -eq $rest } | Select-Object -First 1
+        if ($n -ne $null) {
+          $mm = [regex]::Match($n.bounds, '\[(\d+),(\d+)\]\[(\d+),(\d+)\]')
+          $cy = [int](([int]$mm.Groups[2].Value + [int]$mm.Groups[4].Value) / 2)
+          if ($cy -le 1750) { $found = $true; L "scrollto '$rest' found after $k swipes (y=$cy)"; break }
+          A shell input swipe 540 1500 540 900 400
+          Start-Sleep -Seconds 1
+          continue
+        }
+        A shell input swipe 540 1700 540 900 400
+        Start-Sleep -Seconds 1
+      }
+      if (-not $found) { L "ABORT: scrollto not found: $rest"; $abort = $true }
+    }
+    'tryt' {
+      $tx = DumpUi
+      [xml]$doc = Get-Content $tx -Encoding UTF8
+      $n = $doc.SelectNodes('//node') | Where-Object { $_.text -eq $rest } | Select-Object -First 1
+      if ($n -eq $null) { L "tryt: '$rest' not on screen, skipped" }
+      else {
+        $m = [regex]::Match($n.bounds, '\[(\d+),(\d+)\]\[(\d+),(\d+)\]')
+        $x = [int](([int]$m.Groups[1].Value + [int]$m.Groups[3].Value) / 2); $y = [int](([int]$m.Groups[2].Value + [int]$m.Groups[4].Value) / 2)
+        L "tryt '$rest' at $x $y"; A shell input tap $x $y; Start-Sleep -Seconds 2
+      }
+    }
+    'waitfree' {
+      & $adb -s emulator-5660 emu kill 2>$null | Out-Null
+      Start-Sleep -Seconds 5
+      $t0 = Get-Date
+      while ($true) {
+        $lst = (& $adb devices 2>$null | Out-String) -split "`n" | Where-Object { $_ -match '^emulator-\d+\s' }
+        if (@($lst).Count -eq 0) { L "no emulator running; starting mine"; break }
+        $mins = [int]((Get-Date) - $t0).TotalMinutes
+        if ($mins -ge 180) { L "ABORT: another emulator still running after 3 hours"; $abort = $true; break }
+        if ($mins % 5 -eq 0) { L ("waiting for other emulator(s) to close: " + (($lst | ForEach-Object { ($_ -split '\s')[0] }) -join ', ')) }
+        Start-Sleep -Seconds 60
+      }
+    }
+    'waitfor' {
+      $ok = $false
+      for ($k = 0; $k -lt 30; $k++) {
+        $tx = DumpUi
+        if (Test-Path $tx) {
+          [xml]$doc = Get-Content $tx -Encoding UTF8
+          $n = $doc.SelectNodes('//node') | Where-Object { $_.text -like "*$rest*" -or $_.'content-desc' -like "*$rest*" } | Select-Object -First 1
+          if ($n -ne $null) { $ok = $true; L "waitfor '$rest' ok after $k tries"; break }
+        }
+        Start-Sleep -Seconds 4
+      }
+      if (-not $ok) { L "ABORT: waitfor timed out: $rest"; $abort = $true }
+    }
     'tapc' {
-      A shell uiautomator dump /sdcard/ddshoot/_t.xml
-      $tx = Join-Path $raw '_t.xml'
-      A pull /sdcard/ddshoot/_t.xml $tx
+      $tx = DumpUi
       [xml]$doc = Get-Content $tx -Encoding UTF8
       $n = $doc.SelectNodes('//node') | Where-Object { $_.'content-desc' -like "*$rest*" } | Select-Object -First 1
       if ($n -eq $null) { L "ABORT: desc not found: $rest"; $abort = $true }
@@ -54,9 +131,7 @@ foreach ($line in Get-Content (Join-Path $here 'steps.txt')) {
     }
     'holdc' {
       $p = $rest.Split('|'); $desc = $p[0].Trim(); $ms = $p[1].Trim()
-      A shell uiautomator dump /sdcard/ddshoot/_t.xml
-      $tx = Join-Path $raw '_t.xml'
-      A pull /sdcard/ddshoot/_t.xml $tx
+      $tx = DumpUi
       [xml]$doc = Get-Content $tx -Encoding UTF8
       $n = $doc.SelectNodes('//node') | Where-Object { $_.'content-desc' -like "*$desc*" } | Select-Object -First 1
       if ($n -eq $null) { L "ABORT: desc not found: $desc"; $abort = $true }
@@ -67,12 +142,27 @@ foreach ($line in Get-Content (Join-Path $here 'steps.txt')) {
         Start-Process -FilePath $adb -ArgumentList @('-s', $env:ANDROID_SERIAL, 'shell', "input swipe $x $y $x $y $ms") -WindowStyle Hidden
       }
     }
+    'holdt' {
+      $p = $rest.Split('|'); $txt = $p[0].Trim(); $ms = $p[1].Trim()
+      $tx = DumpUi
+      [xml]$doc = Get-Content $tx -Encoding UTF8
+      $n = $doc.SelectNodes('//node') | Where-Object { $_.text -eq $txt } | Select-Object -First 1
+      if ($n -eq $null) { L "ABORT: text not found: $txt"; $abort = $true }
+      else {
+        $m = [regex]::Match($n.bounds, '\[(\d+),(\d+)\]\[(\d+),(\d+)\]')
+        $x = [int](([int]$m.Groups[1].Value + [int]$m.Groups[3].Value) / 2); $y = [int](([int]$m.Groups[2].Value + [int]$m.Groups[4].Value) / 2)
+        L "hold text '$txt' at $x $y for $ms ms"
+        A shell input swipe $x $y $x $y $ms
+      }
+    }
     'gradle' {
       $jbr = Join-Path $env:USERPROFILE '.jdks\jbr-21.0.11'
       if (Test-Path $jbr) { $env:JAVA_HOME = $jbr; L "JAVA_HOME = $jbr" }
       Push-Location $proj
       cmd /c "gradlew.bat $rest --console=plain" 2>&1 | ForEach-Object { L $_ }
-      L "gradle exit $LASTEXITCODE"
+      $gx = $LASTEXITCODE
+      L "gradle exit $gx"
+      if ($gx -ne 0) { L "ABORT: gradle build failed"; $abort = $true }
       Pop-Location
     }
     'boot' {
@@ -82,6 +172,15 @@ foreach ($line in Get-Content (Join-Path $here 'steps.txt')) {
         Start-Sleep -Seconds 2
       }
       if ($v -ne '1') { L "ABORT: emulator did not boot"; $abort = $true }
+      else {
+        for ($j = 0; $j -lt 90; $j++) {
+          $m = (& $adb shell "ls /sdcard/Download >/dev/null 2>&1 && touch /sdcard/Download/.ddok 2>/dev/null && echo ok" 2>$null | Out-String).Trim()
+          if ($m -eq 'ok') { L "storage ready after $($j*2)s"; break }
+          Start-Sleep -Seconds 2
+        }
+        if ($m -ne 'ok') { L "ABORT: storage not ready"; $abort = $true }
+        & $adb shell rm -f /sdcard/Download/.ddok 2>$null | Out-Null
+      }
     }
     'install' { A install -r (Join-Path $proj $rest) }
     'win'    { cmd /c $rest 2>&1 | ForEach-Object { L $_ } }
@@ -96,3 +195,5 @@ foreach ($line in Get-Content (Join-Path $here 'steps.txt')) {
   if ($abort) { break }
 }
 L "=== done $(Get-Date) ==="
+L "final: stopping my emulator (emulator-5660)"
+& $adb -s emulator-5660 emu kill 2>$null | Out-Null

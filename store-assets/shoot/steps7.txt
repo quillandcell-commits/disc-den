@@ -1,0 +1,6 @@
+# Run 12: rebuild (Remove cover / Use automatic cover) + install release on Craig's phone; no emulator
+serial emulator-5664
+killold
+gradle :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease :app:assembleRelease
+win "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" -s 3C167700AYF00000 install -r "%USERPROFILE%\AndroidStudioProjects\PS1 Emulator\app\build\outputs\apk\release\app-release.apk"
+win "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" -s 3C167700AYF00000 shell dumpsys package com.quillandcell.discden | findstr versionName

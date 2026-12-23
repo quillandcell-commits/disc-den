@@ -280,6 +280,22 @@ class PlayerViewModel(
             mixer.releaseAll()
             if (_state.value.rewinding) setRewinding(false)
             rumble.stopAll()
+            autoSaveInBackground(s)
+        }
+    }
+
+    /**
+     * Going to the background (Home, app switcher, swipe-away) also writes the "where you left off"
+     * save, so closing the app from Recents keeps the player's spot, including which disc is in.
+     * Skipped while the continue prompt is up (it would overwrite the session not yet restored).
+     */
+    private fun autoSaveInBackground(s: EmulatorSession) {
+        val st = _state.value
+        if (closed || !st.running || st.resumePrompt != null) return
+        val disc = st.currentDisc + 1
+        val key = groupKey
+        app.appScope.launch {
+            if (session === s) runCatching { app.saveStates.save(gameId, key, SaveStateRepository.AUTO_SLOT, disc, s) }
         }
     }
 
@@ -419,6 +435,7 @@ class PlayerViewModel(
         val s = session
         if (continueGame && s != null) {
             val r = app.saveStates.load(auto, s)
+            if (r == SaveStateRepository.LoadResult.Ok) syncDiscFromCore(s)
             if (r != SaveStateRepository.LoadResult.Ok) say("Couldn't restore your last session — starting fresh.")
             else if (auto.coreVersion.isNotEmpty() && auto.coreVersion != s.coreVersion) say("Restored (saved with an older emulator version)")
             else if (announce) say("Continuing where you left off")
@@ -447,6 +464,7 @@ class PlayerViewModel(
         val s = session ?: return@launch
         _state.update { it.copy(busy = true) }
         val r = app.saveStates.load(st, s)
+        if (r == SaveStateRepository.LoadResult.Ok) syncDiscFromCore(s)
         _state.update { it.copy(busy = false) }
         when (r) {
             SaveStateRepository.LoadResult.Ok -> {
@@ -457,6 +475,17 @@ class PlayerViewModel(
             SaveStateRepository.LoadResult.Missing -> say("That save file is missing")
             SaveStateRepository.LoadResult.Failed -> say("This state couldn't be loaded (made by a different emulator version?)")
         }
+    }
+
+    /**
+     * A save state carries its own disc: the core switches discs itself while restoring
+     * (retro_unserialize uses CdromFrontendId), so we never swap again here. We only read
+     * which disc the core now has and show that in the menu, so the disc buttons and the
+     * next save (manual or auto) record the right disc.
+     */
+    private suspend fun syncDiscFromCore(s: EmulatorSession) {
+        val disc = s.currentDisc()
+        _state.update { if (disc in 0 until maxOf(it.discCount, 1)) it.copy(currentDisc = disc) else it }
     }
 
     fun deleteState(st: SaveStateEntity) = viewModelScope.launch { app.saveStates.delete(st) }

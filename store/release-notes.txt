@@ -1,6 +1,61 @@
-DISC DEN — RELEASE NOTES (paste into Play Console > Release > "Release notes", en-US, max 500 chars)
+DISC DEN — RELEASE NOTES (paste into Play Console > Release > "Release notes"; max 500 characters per language)
 
-1.0.1 (versionCode 2)
+1.1.0 (versionCode 4)
+<en-US>
+New: grid and list library views, search, and sorting (A–Z, recently played, most played, recently added). Automatic cover art from your own images, the art inside .pbp files, or an optional box art download (only game names are sent; turn it off in Settings). Long-press a game to set or reset its cover.
+Fixed: after loading a save state, the menu shows the right disc.
+</en-US>
+<es-419>
+Nuevo: vista de biblioteca en cuadrícula o lista, búsqueda y orden (A–Z, jugados recientemente, más jugados, añadidos recientemente). Portadas automáticas desde tus propias imágenes, el arte dentro de los archivos .pbp o una descarga opcional (solo se envía el nombre del juego; puedes desactivarla en Ajustes). Mantén pulsado un juego para elegir o restablecer su portada.
+Corregido: al cargar un estado guardado, el menú muestra el disco correcto.
+</es-419>
+<es-US>
+Nuevo: vista de biblioteca en cuadrícula o lista, búsqueda y orden (A–Z, jugados recientemente, más jugados, añadidos recientemente). Portadas automáticas desde tus propias imágenes, el arte dentro de los archivos .pbp o una descarga opcional (solo se envía el nombre del juego; puedes desactivarla en Ajustes). Mantén presionado un juego para elegir o restablecer su portada.
+Corregido: al cargar un estado guardado, el menú muestra el disco correcto.
+</es-US>
+<es-ES>
+Novedades: vista de biblioteca en cuadrícula o lista, búsqueda y orden (A–Z, jugados recientemente, más jugados, añadidos recientemente). Carátulas automáticas desde tus propias imágenes, el arte dentro de los archivos .pbp o una descarga opcional (solo se envía el nombre del juego; puedes desactivarla en Ajustes). Mantén pulsado un juego para elegir o restablecer su carátula.
+Corregido: al cargar un estado guardado, el menú muestra el disco correcto.
+</es-ES>
+<pt-BR>
+Novidades: biblioteca em grade ou lista, busca e ordenação (A–Z, jogados recentemente, mais jogados, adicionados recentemente). Capas automáticas das suas próprias imagens, da arte dentro dos arquivos .pbp ou de um download opcional (só o nome do jogo é enviado; desative em Configurações). Toque e segure um jogo para definir ou redefinir a capa.
+Corrigido: ao carregar um estado salvo, o menu mostra o disco certo.
+</pt-BR>
+<fr-FR>
+Nouveau : bibliothèque en grille ou en liste, recherche et tri (A–Z, joués récemment, les plus joués, ajoutés récemment). Jaquettes automatiques depuis vos propres images, l'illustration des fichiers .pbp ou un téléchargement facultatif (seul le nom du jeu est envoyé ; désactivable dans les Paramètres). Appui long sur un jeu pour choisir ou réinitialiser sa jaquette.
+Corrigé : après le chargement d'une sauvegarde d'état, le menu affiche le bon disque.
+</fr-FR>
+<de-DE>
+Neu: Bibliothek als Raster oder Liste, Suche und Sortierung (A–Z, zuletzt gespielt, meistgespielt, zuletzt hinzugefügt). Automatische Cover aus deinen eigenen Bildern, der Grafik in .pbp-Dateien oder per optionalem Download (nur der Spielname wird gesendet; in den Einstellungen abschaltbar). Lange auf ein Spiel tippen, um sein Cover festzulegen oder zurückzusetzen.
+Behoben: Nach dem Laden eines Spielstands zeigt das Menü die richtige Disc.
+</de-DE>
+<it-IT>
+Novità: libreria a griglia o a elenco, ricerca e ordinamento (A–Z, giocati di recente, più giocati, aggiunti di recente). Copertine automatiche dalle tue immagini, dalla grafica nei file .pbp o da un download facoltativo (viene inviato solo il nome del gioco; disattivabile nelle Impostazioni). Tieni premuto un gioco per impostare o ripristinare la copertina.
+Corretto: dopo aver caricato uno stato salvato, il menu mostra il disco giusto.
+</it-IT>
+<ja-JP>
+新機能：ライブラリのグリッド表示とリスト表示、検索、並べ替え（名前順・最近遊んだ順・プレイ時間順・追加順）。カバーアートは自分の画像、.pbpファイル内のアート、または任意のダウンロードから自動表示（送信されるのはゲーム名のみ。設定でオフにできます）。ゲームを長押しするとカバーの設定やリセットができます。
+修正：ステートセーブを読み込んだ後、メニューに正しいディスクが表示されるようになりました。
+</ja-JP>
+<ko-KR>
+새 기능: 라이브러리 그리드·목록 보기, 검색, 정렬(이름순, 최근 플레이순, 플레이 시간순, 최근 추가순). 커버 아트를 내 이미지, .pbp 파일 안의 아트 또는 선택형 다운로드로 자동 표시(게임 이름만 전송되며 설정에서 끌 수 있음). 게임을 길게 누르면 커버를 설정하거나 초기화할 수 있습니다.
+수정: 상태 저장을 불러온 뒤 메뉴에 올바른 디스크가 표시됩니다.
+</ko-KR>
+<id>
+Baru: tampilan perpustakaan kisi dan daftar, pencarian, serta urutan (A–Z, terakhir dimainkan, paling sering dimainkan, terakhir ditambahkan). Sampul otomatis dari gambarmu sendiri, gambar di dalam file .pbp, atau unduhan opsional (hanya nama game yang dikirim; bisa dimatikan di Setelan). Tekan lama sebuah game untuk mengatur atau mengatur ulang sampulnya.
+Perbaikan: setelah memuat save state, menu menampilkan disk yang benar.
+</id>
+<tr-TR>
+Yeni: ızgara ve liste kütüphane görünümü, arama ve sıralama (A–Z, son oynanan, en çok oynanan, son eklenen). Kendi görsellerinden, .pbp dosyalarındaki görselden veya isteğe bağlı indirmeyle otomatik kapaklar (yalnızca oyun adı gönderilir; Ayarlar'dan kapatılabilir). Kapağı ayarlamak veya sıfırlamak için bir oyuna uzun bas.
+Düzeltildi: kayıtlı durum yüklendikten sonra menü doğru diski gösteriyor.
+</tr-TR>
+<pl-PL>
+Nowość: biblioteka w widoku siatki lub listy, wyszukiwanie i sortowanie (A–Z, ostatnio grane, najczęściej grane, ostatnio dodane). Automatyczne okładki z twoich obrazów, z grafiki w plikach .pbp lub z opcjonalnego pobierania (wysyłana jest tylko nazwa gry; można wyłączyć w Ustawieniach). Przytrzymaj grę, aby ustawić lub zresetować jej okładkę.
+Poprawka: po wczytaniu stanu gry menu pokazuje właściwą płytę.
+</pl-PL>
+
+---- previous ----
+1.0.1 (versionCode 3)
 <en-US>
 First release. Play your own disc game backups with save states, rewind, fast-forward, CRT filters, controller support and more. Links to our other emulators (Cartridge Den, DS Den, 8-Bit Den, 16-Bit Den, Mega Den and Den64) under "More from the Den".
 </en-US>

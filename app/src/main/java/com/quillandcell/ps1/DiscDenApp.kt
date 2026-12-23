@@ -34,6 +34,9 @@ class DiscDenApp : Application() {
     val cheats by lazy { CheatRepository(this, db) }
     val backups by lazy { BackupManager(this, paths, saveStates, library, cheats) }
     val autoBackup by lazy { AutoBackup(this, backups, appScope) }
+    val covers by lazy { com.quillandcell.ps1.data.CoverArt(this, db) }
+    val libraryPrefs by lazy { com.quillandcell.ps1.ui.library.LibraryPrefs(this) }
+    val whatsNew by lazy { com.quillandcell.ps1.data.WhatsNew(this) }
 
     override fun onCreate() {
         super.onCreate()
@@ -46,6 +49,17 @@ class DiscDenApp : Application() {
             library.games.map { l -> l.map { it.game.id to it.game.groupKey } }
                 .distinctUntilChanged()
                 .collect { runCatching { saveStates.syncFromDisk(it) } }
+        }
+        // Covers: embedded art and (on Wi-Fi, if the player said yes) box art for games that
+        // have none yet. Runs at start and whenever the set of games changes, not on cover changes.
+        appScope.launch {
+            library.games.map { l -> l.map { it.game.id }.toSet() }
+                .distinctUntilChanged()
+                .collect { kotlinx.coroutines.delay(1_500); runCatching { covers.autoPass() } }
+        }
+        appScope.launch {
+            covers.state.map { it.enabled && it.asked }.distinctUntilChanged()
+                .collect { on -> if (on) runCatching { covers.autoPass() } }
         }
     }
 }

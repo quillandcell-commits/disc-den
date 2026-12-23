@@ -1,0 +1,3 @@
+# Release bundle: rebuild signed AAB (Den links: Cartridge Den, DS Den, Den64 live)
+gradle :app:testDebugUnitTest :app:bundleRelease
+need app/build/outputs/bundle/release/app-release.aab | 5000000

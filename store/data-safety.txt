@@ -1,0 +1,33 @@
+DISC DEN — PLAY CONSOLE DATA SAFETY (version 1.1.0, versionCode 4)
+Play Console > Policy and programs > App content > Data safety > Manage
+
+WHAT CHANGED IN THE APP
+1.1.0 adds android.permission.INTERNET and ACCESS_NETWORK_STATE, used only for optional cover art:
+one HTTPS GET to raw.githubusercontent.com (libretro-thumbnails) per game without a cover, with the game's
+name in the URL path. No identifiers, no cookies, no account, no analytics. Nothing reaches Quill and Cell.
+The player opts in (first-launch prompt, default Yes) and can turn it off in Settings.
+
+ANSWERS (paste/select exactly)
+Step "Data collection and security"
+  Does your app collect or share any of the required user data types?  -> No        (UNCHANGED)
+Step "Preview" shows: "No data collected" / "No data shared"                          (UNCHANGED)
+Privacy policy URL: https://quillandcell.com/discden/privacy                          (UNCHANGED URL; page text updated — deploy it before release)
+
+WHICH ANSWERS CHANGE: none. Why "No" is still accurate under Google's definitions:
+  * Collection means data sent off the device to you or a third party. The only thing sent is a public
+    game title in an image request to a public content server, chosen by the player; it is not one of
+    Google's user data types and is not linked to the player.
+  * Google exempts data processed ephemerally and transfers the user initiates and expects; the
+    request is made only after the player says yes, and GitHub just returns a public image.
+  * We (the developer) receive nothing at all.
+
+IF GOOGLE ASKS YOU TO DECLARE IT (only then; conservative alternative)
+  Collect or share user data?                      -> Yes
+  Is all user data encrypted in transit?           -> Yes  (HTTPS only; cleartext is disabled)
+  Can users request that data is deleted?          -> No   (nothing is stored by us)
+  Data type: App activity > Other user-generated content
+     Collected: Yes   Shared: No   Processed ephemerally: Yes
+     Required or optional: Optional (users can turn it off)
+     Purpose: App functionality
+
+OTHER APP CONTENT FORMS: no changes (Ads: No; Content rating; Target audience 18+; Government / financial / health: none).

@@ -119,6 +119,8 @@ fun HomeScreen(
     val firstFocus = remember { FocusRequester() }
 
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { inner ->
+        com.quillandcell.ps1.ui.common.CoverPrompt()
+        com.quillandcell.ps1.ui.common.WhatsNewDialog()
         Column(
             Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp),
