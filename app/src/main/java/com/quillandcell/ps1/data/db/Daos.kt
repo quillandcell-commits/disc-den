@@ -91,6 +91,9 @@ interface LibraryDao {
         "UNION ALL SELECT id AS gameId, playlist_uri AS uri, playlist_path AS fileName FROM games WHERE playlist_uri IS NOT NULL")
     suspend fun launchFiles(): List<LaunchFile>
 
+    @Query("SELECT id FROM games")
+    suspend fun allGameIds(): List<Long>
+
     @Query("DELETE FROM games WHERE id IN (:ids)")
     suspend fun deleteGames(ids: List<Long>)
 

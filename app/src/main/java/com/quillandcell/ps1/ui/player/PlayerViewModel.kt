@@ -33,6 +33,7 @@ import com.quillandcell.ps1.input.AutoResume
 import com.quillandcell.ps1.input.ControlGroup
 import com.quillandcell.ps1.input.ExtraButton
 import com.quillandcell.ps1.input.Controls
+import com.quillandcell.ps1.input.PerGame
 import com.quillandcell.ps1.input.GamepadInput
 import com.quillandcell.ps1.input.InputMixer
 import com.quillandcell.ps1.input.PadState
@@ -44,6 +45,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -80,17 +83,24 @@ data class PlayerUiState(
     val cpuBoost: Int = 0,          // 0 off, 1 boost, 2 max
     val turboCd: Boolean = false,
     val unzipping: Float? = null,   // first launch of a zipped game: 0..1
+    // ---- v1.2: per-game settings ----
+    val gameSettingsOpen: Boolean = false,
+    /** Picture size picked in the menu while this game has no own value: ask "this game / all games". */
+    val aspectScopePrompt: AspectMode? = null,
 )
 
 class PlayerViewModel(
     private val app: DiscDenApp,
-    private val gameId: Long,
+    private val gameIdValue: Long,
     /** Home's Resume button: continue from the auto-save without asking, whatever the Settings choice. */
     private val resumeRequested: Boolean = false,
 ) : ViewModel() {
     private val _state = MutableStateFlow(PlayerUiState())
     val state: StateFlow<PlayerUiState> = _state.asStateFlow()
-    val controls: StateFlow<Controls> = app.controls.state
+    /** What this game plays with: its own "Game settings" over the global ones. */
+    val controls: StateFlow<Controls> =
+        app.controls.forGame(gameId).stateIn(viewModelScope, SharingStarted.Eagerly, app.controls.effective(gameId))
+    val gameId: Long get() = gameIdValue
 
     // Main-thread confined (UI callbacks, input events, and the coroutines below all run on Main).
     private var session: EmulatorSession? = null
@@ -134,7 +144,7 @@ class PlayerViewModel(
         viewModelScope.launch { app.saveStates.observe(gameId).collect { l -> _state.update { it.copy(states = l) } } }
         viewModelScope.launch { Entitlements.isPro.collect { p -> _state.update { it.copy(isPro = p) } } }
         viewModelScope.launch {
-            controls.collect { c ->   // global player prefs; applied live
+            controls.collect { c ->   // this game's player prefs (own over global); applied live
                 session?.setRewindEnabled(c.rewind && Entitlements.isPro.value)
                 session?.setSmoothing(c.smooth)
                 session?.setAspectMode(aspectOf(c))
@@ -302,7 +312,7 @@ class PlayerViewModel(
     private fun updatePause() {
         val st = _state.value
         val paused = !visible || st.menuOpen || st.editingLayout || st.statesOpen || st.cheatsOpen ||
-            st.resumePrompt != null || focusLost
+            st.resumePrompt != null || focusLost || st.gameSettingsOpen
         session?.setPaused(paused)
         if (session != null) {
             if (paused && !focusLost) audio.abandonAudioFocusRequest(focusRequest)
@@ -374,8 +384,8 @@ class PlayerViewModel(
     }
 
     fun setTouchVisible(show: Boolean) = _state.update { it.copy(touchOverride = show) }
-    fun updateControls(t: (Controls) -> Controls) = app.controls.update(t)
-    fun previewControls(t: (Controls) -> Controls) = app.controls.preview(t)
+    fun updateControls(t: (Controls) -> Controls) = app.controls.updateFor(gameId, t)
+    fun previewControls(t: (Controls) -> Controls) = app.controls.previewFor(gameId, t)
 
     fun startEditLayout() { _state.update { it.copy(menuOpen = false, editingLayout = true) }; updatePause() }
     fun finishEditLayout() {
@@ -510,7 +520,7 @@ class PlayerViewModel(
 
     fun setRewindEnabled(on: Boolean) {
         if (on && !_state.value.isPro) { say("Rewind is part of Pro"); return }
-        app.controls.update { it.copy(rewind = on) }   // applied live by the collector in init
+        app.controls.updateFor(gameId) { it.copy(rewind = on) }   // applied live by the collector in init
     }
 
     fun setInternalRes2x(on: Boolean) {
@@ -526,10 +536,11 @@ class PlayerViewModel(
         saveGameSettings { it.copy(shader = p.name) }
     }
 
-    fun setSmooth(on: Boolean) = app.controls.update { it.copy(smooth = on) }          // persisted, applied live
-    fun setFastForwardSpeed(x: Int) = app.controls.update { it.copy(ffSpeed = x.coerceIn(2, 4)) }   // applied live
-    fun setShowFps(on: Boolean) = app.controls.update { it.copy(showFps = on) }
-    fun setDithering(on: Boolean) = app.controls.update { it.copy(dithering = on) }   // applied live
+    // These change this game's own value if it has one, else the global setting (applied live).
+    fun setSmooth(on: Boolean) = app.controls.updateFor(gameId) { it.copy(smooth = on) }
+    fun setFastForwardSpeed(x: Int) = app.controls.updateFor(gameId) { it.copy(ffSpeed = x.coerceIn(2, 4)) }
+    fun setShowFps(on: Boolean) = app.controls.updateFor(gameId) { it.copy(showFps = on) }
+    fun setDithering(on: Boolean) = app.controls.updateFor(gameId) { it.copy(dithering = on) }
 
     /** Per game. Applies live; some games glitch or hang when overclocked, hence off by default. */
     fun setCpuBoost(level: Int) {
@@ -551,7 +562,7 @@ class PlayerViewModel(
     fun setNintendoLayout(on: Boolean) {
         gamepads.releaseAll()
         val pad = player1Pad()
-        app.controls.update { c -> c.withMapping(pad?.descriptor, pad?.name, on, c.forDevice(pad?.descriptor).keyMap) }
+        app.controls.updateFor(gameId) { c -> c.withMapping(pad?.descriptor, pad?.name, on, c.forDevice(pad?.descriptor).keyMap) }
     }
 
     /** Multitap on port 1 = players 1-4. Games look for it at boot, so the game restarts. */
@@ -564,8 +575,68 @@ class PlayerViewModel(
         closeMenu()
         say(if (on) "Multitap on — game restarted so it can see players 3 and 4" else "Multitap off — game restarted")
     }
-    fun setExtraButton(b: ExtraButton) = app.controls.update { it.copy(extraButton = b) }
-    fun setAspect(m: AspectMode) = app.controls.update { it.copy(aspect = m.name) }
+    fun setExtraButton(b: ExtraButton) = app.controls.updateFor(gameId) { it.copy(extraButton = b) }
+
+    /**
+     * Picture size from the in-game menu. If this game already has its own size, that's updated;
+     * otherwise the player is asked whether the choice is for this game only or for all games.
+     */
+    fun setAspect(m: AspectMode) {
+        if (app.controls.hasOwn(gameId, PerGame.ASPECT)) app.controls.updateFor(gameId) { it.copy(aspect = m.name) }
+        else if (m.name != controls.value.aspect) _state.update { it.copy(aspectScopePrompt = m) }
+    }
+
+    fun answerAspectScope(thisGameOnly: Boolean?) {
+        val m = _state.value.aspectScopePrompt ?: return
+        _state.update { it.copy(aspectScopePrompt = null) }
+        when (thisGameOnly) {
+            true -> app.controls.setOwn(gameId, PerGame.ASPECT, m.name)
+            false -> app.controls.update { it.copy(aspect = m.name) }
+            null -> Unit   // cancelled
+        }
+    }
+
+    // ---- v1.2: "Game settings" ------------------------------------------------------------
+
+    /** Opens this game's settings; the game stays paused until it's closed. */
+    fun openGameSettings() { _state.update { it.copy(menuOpen = false, gameSettingsOpen = true) }; updatePause() }
+
+    /** Closing "Game settings" goes straight back to playing. */
+    fun closeGameSettings() { _state.update { it.copy(gameSettingsOpen = false, menuOpen = false) }; updatePause() }
+
+    /**
+     * Re-reads this game's stored options (screen filter, 2× resolution, CPU boost, fast CD,
+     * controller, multitap) after "Game settings" changed them, and applies the differences now.
+     * The player settings (picture size, smoothing, …) follow [controls] on their own.
+     */
+    fun reapplyGameOptions() = viewModelScope.launch {
+        val gs = app.db.settings().get(gameId)
+        val st = _state.value
+        val s = session
+        val pad = gs?.controllerType?.let { runCatching { PadType.valueOf(it) }.getOrNull() } ?: PadType.DUALSHOCK
+        if (pad != st.padType) { s?.setPadType(pad); _state.update { it.copy(padType = pad) } }
+        val res = gs?.internalRes2x ?: false
+        if (res != st.internalRes2x) { s?.setInternalRes2x(res); _state.update { it.copy(internalRes2x = res) } }
+        var shader = gs?.shader?.let { runCatching { ShaderPreset.valueOf(it) }.getOrNull() } ?: ShaderPreset.NONE
+        if (shader != ShaderPreset.NONE && !st.isPro) shader = ShaderPreset.NONE
+        if (shader != st.shader) { s?.setShader(shader); _state.update { it.copy(shader = shader) } }
+        val cpu = (gs?.cpuBoost ?: 0).coerceIn(0, 2)
+        if (cpu != st.cpuBoost) {
+            s?.setOption(EmulatorSession.OPT_CPU_CLOCK, EmulatorSession.cpuClockValue(cpu)); _state.update { it.copy(cpuBoost = cpu) }
+        }
+        val turbo = gs?.turboCd ?: false
+        if (turbo != st.turboCd) {
+            s?.setOption(EmulatorSession.OPT_TURBO_CD, if (turbo) "enabled" else "disabled"); _state.update { it.copy(turboCd = turbo) }
+        }
+        val mt = gs?.multitap ?: false
+        if (mt != st.multitap) {
+            s?.setMultitap(mt)
+            gamepads.setMaxPorts(if (mt) 4 else 2)
+            _state.update { it.copy(multitap = mt) }
+            s?.reset()
+            say(if (mt) "Multitap on — game restarted so it can see players 3 and 4" else "Multitap off — game restarted")
+        }
+    }
 
     private fun aspectOf(c: Controls) = runCatching { AspectMode.valueOf(c.aspect) }.getOrDefault(AspectMode.ORIGINAL)
 
@@ -602,6 +673,7 @@ class PlayerViewModel(
         val secs = (SystemClock.elapsedRealtime() - playStartedAt) / 1000
         playStartedAt = 0L
         if (secs > 0) app.appScope.launch { app.library.recordPlay(gameId, secs) }
+        com.quillandcell.ps1.data.ReviewPrompt.recordSession(app, secs)
     }
 
     /**

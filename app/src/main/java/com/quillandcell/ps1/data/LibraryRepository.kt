@@ -30,6 +30,17 @@ class LibraryRepository(
     private val zips: ZipCache = ZipCache(context),
 ) {
     private val app = context.applicationContext
+
+    /**
+     * Called with the ids still in the library after games may have been removed (folder removed,
+     * or files gone at a rescan), so their own "Game settings" can be forgotten.
+     */
+    var onGamesRemoved: ((existingIds: Set<Long>) -> Unit)? = null
+
+    private suspend fun gamesRemoved() {
+        val cb = onGamesRemoved ?: return
+        runCatching { cb(dao.allGameIds().toSet()) }
+    }
     private val dao = db.library()
     private val scanner = LibraryScanner(app.contentResolver)
     private val scanMutex = Mutex()
@@ -61,6 +72,7 @@ class LibraryRepository(
 
     suspend fun removeFolder(folder: LibraryFolderEntity) = withContext(Dispatchers.IO) {
         dao.deleteFolder(folder.id)   // cascades to games/discs/states rows (memory cards are kept)
+        gamesRemoved()
         SafVfs.unregisterFolder(folder.id)
         runCatching {
             app.contentResolver.releasePersistableUriPermission(Uri.parse(folder.treeUri), Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -102,6 +114,7 @@ class LibraryRepository(
                     total += found.size
                     runCatching { importLocalCovers(id, result!!, extraCovers) }
                 }
+                gamesRemoved()   // files that vanished were pruned above
                 ScanSummary(total, failed)
             } finally {
                 _scanning.value = false

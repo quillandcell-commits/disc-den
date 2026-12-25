@@ -1,0 +1,5 @@
+# Build the signed 1.2.0 release bundle (versionCode 5)
+killold
+gradle :app:testDebugUnitTest :app:bundleRelease
+need app/build/outputs/bundle/release/app-release.aab | 1000000
+win dir "%USERPROFILE%\AndroidStudioProjects\PS1 Emulator\app\build\outputs\bundle\release"

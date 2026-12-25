@@ -27,9 +27,13 @@ class WhatsNew(context: Context) {
         val updated = info != null && info.firstInstallTime != info.lastUpdateTime
         when {
             seen == -1L && !updated -> markSeen()                        // fresh install
-            seen < current -> _pending.value = NOTES.entries
-                .filter { it.key in (seen + 1)..current }.maxByOrNull { it.key }?.value
-                .also { if (it == null) markSeen() }
+            seen < current -> {
+                // Everything new since the version this player last saw, newest first.
+                val missed = NOTES.entries.filter { it.key in (seen + 1)..current }.sortedByDescending { it.key }
+                _pending.value = if (missed.isEmpty()) null
+                    else Notes(missed.first().value.version, missed.flatMap { it.value.items })
+                if (missed.isEmpty()) markSeen()
+            }
         }
     }
 
@@ -42,6 +46,14 @@ class WhatsNew(context: Context) {
 
         /** versionCode -> notes. Add an entry with each release that has something to tell. */
         val NOTES: Map<Long, Notes> = mapOf(
+            5L to Notes(
+                "1.2",
+                listOf(
+                    "Game settings: give any game its own picture size, screen filter, speed, controller and touch-button choices. " +
+                        "Long-press a game and tap \"Game settings…\", or open it from the in-game menu.",
+                    "Everything else keeps following your normal Settings, and \"Use all-games settings\" undoes a game's own choices.",
+                ),
+            ),
             4L to Notes(
                 "1.1",
                 listOf(

@@ -1,0 +1,109 @@
+# Run 14: 1.2.0 remaining checks on Craig's plugged-in phone (Galaxy S22, R5CT915DLLH).
+# Release build installed OVER the existing app (keeps his data). Only the homebrew demo discs are used;
+# the library is always filtered by search to a demo game before any screenshot, so no box art is captured.
+serial R5CT915DLLH
+killold
+gradle :app:assembleRelease
+saverot
+install app/build/outputs/apk/release/app-release.apk
+sh dumpsys package com.quillandcell.discden | grep versionName
+sh input keyevent 224
+wait 1
+sh wm dismiss-keyguard
+wait 1
+sh input keyevent 82
+wait 1
+swp
+wait 2
+dump p00_after_unlock
+sh mkdir -p /sdcard/ddshoot
+sh mkdir -p /sdcard/Download/DiscDenTest
+push store/showcase-discs/Crystal Caverns.chd | /sdcard/Download/DiscDenTest/Crystal Caverns.chd
+push store/showcase-discs/Neon Highway.chd | /sdcard/Download/DiscDenTest/Neon Highway.chd
+push store/showcase-discs/Pixel Meadow.chd | /sdcard/Download/DiscDenTest/Pixel Meadow.chd
+sh am force-stop com.quillandcell.discden
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+wait 6
+# ---- What's New after updating 1.1 -> 1.2 (text only, no screenshot) ----
+dump p01_whats_new
+tryt Got it
+wait 2
+tapt My library
+wait 4
+# ---- add the demo folder (if it's already there, the scan just finds the same games) ----
+tryt Add game folder
+wait 4
+tryc Show roots
+tryt Downloads
+wait 2
+tryt Download
+wait 2
+tryt DiscDenTest
+wait 2
+tryt Use this folder
+wait 2
+tryt Allow
+wait 8
+tryt No thanks
+wait 2
+# (F passed 13:51; E in-game sideways passed 13:59: run cut here)
+sh settings put system user_rotation 1
+wait 4
+# ---- sideways library sheet + give Crystal Caverns its own picture size ----
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+wait 6
+tapt My library
+wait 4
+tapt Search
+wait 1
+sh input text crystal
+wait 3
+sh input keyevent 4
+wait 2
+holdt Crystal Caverns | 1500
+wait 2
+shot p12_land_library_sheet
+dump p12_land_library_sheet
+swp
+wait 1
+swp
+wait 1
+shot p12b_land_library_sheet_up
+tapt Game settings
+wait 2
+shot p13_land_library_game_settings
+tapt Picture size
+wait 1
+tapt Integer
+wait 1
+dump p14_crystal_own
+sh input keyevent 4
+wait 2
+sh settings put system user_rotation 0
+wait 4
+sh run-as com.quillandcell.discden cat shared_prefs/controls.xml
+# ---- G. Remove and re-add Crystal Caverns: its own settings go away ----
+sh mv "/sdcard/Download/DiscDenTest/Crystal Caverns.chd" "/sdcard/ddshoot/Crystal Caverns.chd"
+tapc More
+wait 1
+tapt Rescan folders
+wait 15
+dump p15_removed
+sh mv "/sdcard/ddshoot/Crystal Caverns.chd" "/sdcard/Download/DiscDenTest/Crystal Caverns.chd"
+tapc More
+wait 1
+tapt Rescan folders
+wait 15
+holdt Crystal Caverns | 1500
+wait 2
+dump p16_readded_sheet
+tapt Game settings
+wait 2
+shot p17_readded_game_settings
+dump p17_readded_game_settings
+sh input keyevent 4
+wait 2
+sh input keyevent 4
+wait 1
+restorerot
+sh logcat -d -b crash -t 200

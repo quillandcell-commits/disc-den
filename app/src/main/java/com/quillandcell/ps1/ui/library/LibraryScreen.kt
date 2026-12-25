@@ -60,6 +60,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -159,9 +160,18 @@ fun LibraryScreen(onPlay: (Long) -> Unit, onOpenSettings: () -> Unit, onBack: ((
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = { if (controller && state.games.isNotEmpty()) ControllerHints() },
     ) { inner ->
-        state.selected?.let { g -> GameDetailsSheet(g, vm, onPlay = { onPlay(g.game.id) }) }
+        var settingsFor by rememberSaveable { mutableStateOf<Long?>(null) }
+        state.selected?.let { g ->
+            GameDetailsSheet(g, vm, onPlay = { onPlay(g.game.id) }, onGameSettings = { vm.select(null); settingsFor = g.game.id })
+        }
+        settingsFor?.let { id ->
+            val title = state.games.firstOrNull { it.game.id == id }?.game?.title
+            if (title == null) settingsFor = null
+            else com.quillandcell.ps1.ui.common.GameSettingsSheet(gameId = id, gameTitle = title, onDismiss = { settingsFor = null })
+        }
         CoverPrompt()
         com.quillandcell.ps1.ui.common.WhatsNewDialog()
+        com.quillandcell.ps1.ui.common.ReviewPromptEffect()
         Column(Modifier.fillMaxSize().padding(inner)) {
             if (state.scanning || state.coversBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
             when {
@@ -236,8 +246,10 @@ private fun RecentStrip(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GameDetailsSheet(g: GameWithDiscs, vm: LibraryViewModel, onPlay: () -> Unit) {
+private fun GameDetailsSheet(g: GameWithDiscs, vm: LibraryViewModel, onPlay: () -> Unit, onGameSettings: () -> Unit) {
     val ctx = LocalContext.current
+    val own by remember(g.game.id) { com.quillandcell.ps1.ui.common.GameSettingsModel.ownCount(ctx.discDen, g.game.id) }
+        .collectAsStateWithLifecycle(initialValue = 0)
     // File check off the main thread (StrictMode); re-checked when the sheet opens for another game.
     val hasCard by produceState(false, g.game.groupKey) { value = vm.hasMemoryCardAsync(g) }
     val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let { u -> vm.setCover(g, u) } }
@@ -263,6 +275,13 @@ private fun GameDetailsSheet(g: GameWithDiscs, vm: LibraryViewModel, onPlay: () 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(onClick = { coverPicker.launchSafely(ctx, arrayOf("image/*")) }, modifier = Modifier.focusOutline().weight(1f)) { Text("Set cover…") }
                 vm.coverAction(g)?.let { act -> OutlinedButton(onClick = { vm.coverAction(g, act) }, modifier = Modifier.focusOutline().weight(1f)) { Text(act.label) } }
+            }
+            OutlinedButton(onClick = onGameSettings, modifier = Modifier.focusOutline().fillMaxWidth()) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Game settings…")
+                    if (own > 0) Text(com.quillandcell.ps1.ui.common.GameSettingsModel.ownCountText(own),
+                        style = MaterialTheme.typography.labelSmall)
+                }
             }
             Text("Memory card", style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {

@@ -42,6 +42,9 @@ class DiscDenApp : Application() {
         super.onCreate()
         SafVfs.init(this)
         appScope.launch { library.registerFoldersWithVfs() }
+        // A game removed from the library takes its own "Game settings" with it. (Options stored in
+        // the database go with the game row; the player settings kept in preferences are forgotten here.)
+        library.onGamesRemoved = { ids -> controls.forgetMissing(ids) }
         autoBackup.onAppStart()
         // State files are the source of truth: whenever the library changes (scan, folder
         // re-added, backup restored), give any states on disk without a Room row their row back.

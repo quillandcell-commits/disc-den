@@ -1,7 +1,10 @@
 package com.quillandcell.ps1.input
 
 import android.content.Context
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -94,11 +97,146 @@ data class PadProfile(val name: String, val nintendoLayout: Boolean, val keyMap:
     }
 }
 
+/**
+ * The player settings a game can have its own value for ("Game settings"). Values are kept as
+ * strings ("g:<gameId>:<key>" in the same SharedPreferences) and laid over the global [Controls].
+ */
+object PerGame {
+    const val ASPECT = "aspect"
+    const val SMOOTH = "smooth"
+    const val DITHERING = "dithering"
+    const val FF_SPEED = "ff_speed"
+    const val AUTO_RESUME = "auto_resume"
+    const val OPACITY = "opacity"
+    const val SCALE = "scale"
+    const val EXTRA = "extra_button"
+    val KEYS = listOf(ASPECT, SMOOTH, DITHERING, FF_SPEED, AUTO_RESUME, OPACITY, SCALE, EXTRA)
+
+    fun get(c: Controls, key: String): String = when (key) {
+        ASPECT -> c.aspect
+        SMOOTH -> c.smooth.toString()
+        DITHERING -> c.dithering.toString()
+        FF_SPEED -> c.ffSpeed.toString()
+        AUTO_RESUME -> c.autoResume.name
+        OPACITY -> c.opacity.toString()
+        SCALE -> c.scale.toString()
+        EXTRA -> c.extraButton.name
+        else -> ""
+    }
+
+    /** [c] with [key] set to [v]; a value that doesn't parse leaves [c] unchanged. */
+    fun with(c: Controls, key: String, v: String): Controls = when (key) {
+        ASPECT -> c.copy(aspect = v)
+        SMOOTH -> v.toBooleanStrictOrNull()?.let { c.copy(smooth = it) } ?: c
+        DITHERING -> v.toBooleanStrictOrNull()?.let { c.copy(dithering = it) } ?: c
+        FF_SPEED -> v.toIntOrNull()?.let { c.copy(ffSpeed = it.coerceIn(2, 4)) } ?: c
+        AUTO_RESUME -> AutoResume.entries.firstOrNull { it.name == v }?.let { c.copy(autoResume = it) } ?: c
+        OPACITY -> v.toFloatOrNull()?.let { c.copy(opacity = it.coerceIn(0.2f, 1f)) } ?: c
+        SCALE -> v.toFloatOrNull()?.let { c.copy(scale = it.coerceIn(0.7f, 1.4f)) } ?: c
+        EXTRA -> c.copy(extraButton = ExtraButton.of(v))
+        else -> c
+    }
+
+    /** The settings a game actually plays with: its own values over the global ones. */
+    fun overlay(global: Controls, own: Map<String, String>): Controls =
+        own.entries.fold(global) { acc, (k, v) -> if (k in KEYS) with(acc, k, v) else acc }
+
+    /**
+     * Splits an edit made while playing one game. A changed setting the game has its own value
+     * for updates that value; every other change goes to the global settings.
+     * Returns (new global, new own values).
+     */
+    fun split(global: Controls, own: Map<String, String>, edited: Controls): Pair<Controls, Map<String, String>> {
+        val before = overlay(global, own)
+        var newGlobal = edited
+        val newOwn = own.toMutableMap()
+        for (k in KEYS) {
+            if (k in own) {
+                newGlobal = with(newGlobal, k, get(global, k))       // the global value stays as it was
+                if (get(edited, k) != get(before, k)) newOwn[k] = get(edited, k)
+            }
+        }
+        return newGlobal to newOwn
+    }
+}
+
 /** Global on-screen controller settings (SharedPreferences; tiny and synchronous-safe). */
 class ControlsSettings(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("controls", Context.MODE_PRIVATE)
     private val _state = MutableStateFlow(load())
+    /** The global settings (Settings screen). A game plays with [forGame]. */
     val state: StateFlow<Controls> = _state.asStateFlow()
+
+    /** Each game's own values ("Game settings"): gameId -> key -> value. */
+    private val _own = MutableStateFlow(loadOwn())
+    val own: StateFlow<Map<Long, Map<String, String>>> = _own.asStateFlow()
+
+    fun ownFor(gameId: Long): Map<String, String> = _own.value[gameId].orEmpty()
+    fun hasOwn(gameId: Long, key: String) = key in ownFor(gameId)
+
+    /** What [gameId] plays with right now. */
+    fun effective(gameId: Long): Controls = PerGame.overlay(_state.value, ownFor(gameId))
+    fun forGame(gameId: Long): Flow<Controls> =
+        combine(_state, _own) { c, o -> PerGame.overlay(c, o[gameId].orEmpty()) }.distinctUntilChanged()
+
+    /** Gives [gameId] its own value for [key], or removes it with null. */
+    fun setOwn(gameId: Long, key: String, value: String?) {
+        if (key !in PerGame.KEYS) return
+        val m = ownFor(gameId).toMutableMap()
+        if (value == null) m.remove(key) else m[key] = value
+        putOwn(gameId, m, persist = true)
+    }
+
+    /** "Use all-games settings": drops every value of this game's own. */
+    fun clearOwn(gameId: Long) = putOwn(gameId, emptyMap(), persist = true)
+
+    /** Forgets the own settings of games no longer in the library. */
+    fun forgetMissing(existing: Set<Long>) {
+        _own.value.keys.filter { it !in existing }.forEach { putOwn(it, emptyMap(), persist = true) }
+    }
+
+    /**
+     * A change made while playing [gameId]: settings the game has its own value for change that
+     * value; everything else changes the global settings (and so every game without its own).
+     */
+    fun updateFor(gameId: Long, transform: (Controls) -> Controls) {
+        val (g, o) = PerGame.split(_state.value, ownFor(gameId), transform(effective(gameId)))
+        _state.value = g
+        save(g)
+        putOwn(gameId, o, persist = true)
+    }
+
+    /** Live slider drag while playing [gameId] (in memory); follow with [persist]. */
+    fun previewFor(gameId: Long, transform: (Controls) -> Controls) {
+        val (g, o) = PerGame.split(_state.value, ownFor(gameId), transform(effective(gameId)))
+        _state.value = g
+        putOwn(gameId, o, persist = false)
+    }
+
+    private fun putOwn(gameId: Long, values: Map<String, String>, persist: Boolean) {
+        _own.value = if (values.isEmpty()) _own.value - gameId else _own.value + (gameId to values.toMap())
+        if (persist) persistOwn(gameId)
+    }
+
+    private fun persistOwn(gameId: Long) {
+        val e = prefs.edit()
+        val values = ownFor(gameId)
+        PerGame.KEYS.forEach { k -> values[k]?.let { e.putString(ownKey(gameId, k), it) } ?: e.remove(ownKey(gameId, k)) }
+        e.apply()
+    }
+
+    private fun ownKey(gameId: Long, key: String) = "g:$gameId:$key"
+
+    private fun loadOwn(): Map<Long, Map<String, String>> {
+        val out = mutableMapOf<Long, MutableMap<String, String>>()
+        for ((k, v) in prefs.all) {
+            if (!k.startsWith("g:") || v !is String) continue
+            val id = k.substringAfter("g:").substringBefore(':').toLongOrNull() ?: continue
+            val key = k.substringAfter("g:").substringAfter(':')
+            if (key in PerGame.KEYS) out.getOrPut(id) { mutableMapOf() }[key] = v
+        }
+        return out
+    }
 
     /** In-memory only (slider drags); follow with [persist]. */
     fun preview(transform: (Controls) -> Controls) { _state.value = transform(_state.value) }
@@ -117,7 +255,7 @@ class ControlsSettings(context: Context) {
     }
 
     /** Writes the current in-memory state to disk (end of a drag / leaving the layout editor). */
-    fun persist() = save(_state.value)
+    fun persist() { save(_state.value); _own.value.keys.forEach(::persistOwn) }
 
     fun resetLayout(landscape: Boolean) = update { c ->
         c.copy(offsets = c.offsets.filterKeys { !it.startsWith(if (landscape) "l:" else "p:") })

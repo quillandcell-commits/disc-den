@@ -222,6 +222,29 @@ fun PlayerScreen(gameId: Long, onExit: () -> Unit, resume: Boolean = false) {
         }
     }
 
+    if (state.gameSettingsOpen) {
+        com.quillandcell.ps1.ui.common.GameSettingsSheet(
+            gameId = vm.gameId, gameTitle = state.title,
+            onChanged = { vm.reapplyGameOptions() },   // the game is paused; changes apply now
+            onDismiss = vm::closeGameSettings,          // closing it resumes play
+        )
+    }
+
+    state.aspectScopePrompt?.let { m ->
+        val label = when (m) { AspectMode.ORIGINAL -> "4:3"; AspectMode.STRETCH -> "Stretch"; AspectMode.INTEGER -> "Integer" }
+        val thisGame = remember { FocusRequester() }
+        InitialFocus(thisGame)
+        AlertDialog(
+            onDismissRequest = { vm.answerAspectScope(null) },
+            title = { Text("Picture size: $label") },
+            text = { Text("Use it for ${state.title} only, or for all games?") },
+            confirmButton = {
+                TextButton(modifier = Modifier.focusOutline().focusRequester(thisGame), onClick = { vm.answerAspectScope(true) }) { Text("This game only") }
+            },
+            dismissButton = { TextButton(modifier = Modifier.focusOutline(), onClick = { vm.answerAspectScope(false) }) { Text("All games") } },
+        )
+    }
+
     if (state.statesOpen) {
         ModalBottomSheet(onDismissRequest = vm::closeStates, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             SaveStatesSheet(state, vm)
@@ -310,6 +333,19 @@ private fun GameMenu(state: PlayerUiState, controls: Controls, vm: PlayerViewMod
         ToggleRow("Fast CD loading (this game)", state.turboCd) { vm.setTurboCd(it) }
         Text("Shorter loading screens. A few games time scenes to the real disc speed and may hang — turn it " +
             "off if this game misbehaves.", style = MaterialTheme.typography.bodySmall)
+
+        HorizontalDivider()
+        Text("Screen and controls", style = MaterialTheme.typography.titleSmall)
+        val app = ctx.discDen
+        val own by remember(vm.gameId) { com.quillandcell.ps1.ui.common.GameSettingsModel.ownCount(app, vm.gameId) }
+            .collectAsStateWithLifecycle(initialValue = 0)
+        FilledTonalButton(onClick = vm::openGameSettings, modifier = Modifier.focusOutline().fillMaxWidth()) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Game settings")
+                Text(if (own > 0) com.quillandcell.ps1.ui.common.GameSettingsModel.ownCountText(own)
+                    else "Screen, speed and controls just for this game", style = MaterialTheme.typography.labelSmall)
+            }
+        }
 
         HorizontalDivider()
         Text("Video", style = MaterialTheme.typography.titleSmall)

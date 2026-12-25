@@ -28,8 +28,8 @@ android {
         applicationId = "com.quillandcell.discden"
         minSdk = 26
         targetSdk = 36 // Google Play requires Android 16 for new apps
-        versionCode = 4
-        versionName = "1.1.0"
+        versionCode = 6
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -128,6 +128,8 @@ dependencies {
     // .7z games (Apache-2.0, compatible with the app's GPL-3.0) + LZMA/LZMA2 decoding (0BSD)
     implementation("org.apache.commons:commons-compress:1.27.1")
     implementation("org.tukaani:xz:1.10")
+    // One-time Google Play in-app review card (Play Core; sends nothing itself)
+    implementation("com.google.android.play:review:2.0.2")
 
     val room = "2.7.2"
     implementation("androidx.room:room-runtime:$room")
@@ -135,6 +137,7 @@ dependencies {
     ksp("androidx.room:room-compiler:$room")
 
     // No ads, analytics, crash reporters, account or billing SDKs — by design. Paid upfront.
+    // (The Play review library above only opens Google's own rating card.)
 
     testImplementation("junit:junit:4.13.2")
 

@@ -1,0 +1,51 @@
+# Run 15: phone, G only (remove and re-add Crystal Caverns; it has its own Picture size = Integer from run 14)
+serial R5CT915DLLH
+killold
+saverot
+sh input keyevent 224
+wait 1
+sh wm dismiss-keyguard
+wait 1
+sh am force-stop com.quillandcell.discden
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+wait 6
+tryt My library
+wait 4
+tapt Search
+wait 1
+sh input text crystal
+wait 3
+sh input keyevent 4
+wait 2
+holdt Crystal Caverns | 1500
+wait 2
+dump q01_before_sheet
+sh input keyevent 4
+wait 2
+sh mv '/sdcard/Download/DiscDenTest/Crystal Caverns.chd' '/sdcard/ddshoot/Crystal Caverns.chd'
+sh ls -la /sdcard/Download/DiscDenTest
+tapc More
+wait 1
+tapt Rescan folders
+wait 15
+dump q02_removed
+shot q02_removed
+sh mv '/sdcard/ddshoot/Crystal Caverns.chd' '/sdcard/Download/DiscDenTest/Crystal Caverns.chd'
+sh ls -la /sdcard/Download/DiscDenTest
+tapc More
+wait 1
+tapt Rescan folders
+wait 15
+holdt Crystal Caverns | 1500
+wait 2
+dump q03_readded_sheet
+tapt Game settings
+wait 2
+shot q04_readded_game_settings
+dump q04_readded_game_settings
+sh input keyevent 4
+wait 2
+sh input keyevent 4
+wait 1
+restorerot
+sh logcat -d -b crash -t 200

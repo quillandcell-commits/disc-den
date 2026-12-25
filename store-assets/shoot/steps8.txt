@@ -1,0 +1,253 @@
+# Run 13: 1.2.0 per-game settings. One emulator only: waits until no other emulator is running, then uses its own AVD on port 5664.
+# Legal homebrew demo discs only. No commercial names, no box art.
+serial emulator-5664
+killold
+gradle :app:testDebugUnitTest :app:assembleDebug
+# (Craig OK'd a second emulator on Dec 23, 5:34 pm: no waiting)
+mkavd DiscDen_Test
+emudiag -avd DiscDen_Test -wipe-data -no-snapshot -port 5664 -no-window -no-audio -no-boot-anim
+win "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" -s emulator-5664 wait-for-device
+boot
+wait 30
+sh mkdir -p /sdcard/ddshoot
+install app/build/outputs/apk/debug/app-debug.apk
+sh pm clear com.quillandcell.discden
+sh settings put secure immersive_mode_confirmations confirmed
+sh settings put system accelerometer_rotation 0
+sh settings put system user_rotation 0
+sh mkdir -p /sdcard/Download/DiscDenTest
+push store/showcase-discs/Crystal Caverns.chd | /sdcard/Download/DiscDenTest/Crystal Caverns.chd
+push store/showcase-discs/Neon Highway.chd | /sdcard/Download/DiscDenTest/Neon Highway.chd
+push store/showcase-discs/Pixel Meadow.chd | /sdcard/Download/DiscDenTest/Pixel Meadow.chd
+sh am force-stop com.quillandcell.discden
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+wait 6
+waitfor Add game folder
+tapt Add game folder
+wait 3
+tapt Download
+wait 2
+tapt DiscDenTest
+wait 2
+tapt Use this folder
+wait 2
+tapt Allow
+wait 6
+tryt No thanks
+tryt Not now
+wait 2
+tapt My library
+wait 8
+shot g01_library
+# ---- A. Library long-press -> Game settings... (Neon Highway) ----
+holdt Neon Highway | 1500
+wait 2
+shot g02_sheet_no_own
+dump g02_sheet_no_own
+tapt Game settings
+wait 2
+shot g03_game_settings_empty
+dump g03_game_settings_empty
+tapt Picture size
+wait 1
+shot g04_choice_dialog
+dump g04_choice_dialog
+tapt Stretch
+wait 1
+tapt Fast-forward speed
+wait 1
+tapt 4×
+wait 1
+tapt CPU boost
+wait 1
+tapt Boost
+wait 1
+scrollto Button opacity
+tapt Button opacity
+wait 1
+tapt 100%
+wait 1
+shot g05_game_settings_four_own
+dump g05_game_settings_four_own
+sh run-as com.quillandcell.discden cat shared_prefs/controls.xml
+sh input keyevent 4
+wait 2
+holdt Neon Highway | 1500
+wait 2
+shot g06_sheet_with_count
+dump g06_sheet_with_count
+sh input keyevent 4
+wait 2
+# ---- B. In-game: Game settings from the menu, live change, close resumes ----
+tapt Neon Highway
+wait 12
+tryt Start over
+shot g07_neon_playing
+tapc Menu
+wait 2
+scrollto Game settings
+shot g08_menu_game_settings_button
+dump g08_menu_game_settings_button
+tapt Game settings
+wait 2
+shot g09_ingame_sheet
+dump g09_ingame_sheet
+tapt Smooth pixels
+wait 1
+tapt Off (sharp pixels)
+wait 1
+dump g10_ingame_sheet_after
+sh input keyevent 4
+wait 3
+shot g11_after_close_resumed
+dump g11_after_close_resumed
+# picture size on a game that HAS its own value: no prompt, updates the game's value
+tapc Menu
+wait 2
+scrollto Picture size
+tapt Integer
+wait 2
+shot g12_no_prompt_when_owned
+dump g12_no_prompt_when_owned
+# a setting the game does NOT own goes to all games (extra button)
+scrollto Extra button
+tapt L1+R1
+wait 1
+sh input keyevent 4
+wait 2
+sh run-as com.quillandcell.discden cat shared_prefs/controls.xml
+sh am force-stop com.quillandcell.discden
+# ---- C. Scope prompt on a game without its own value (Crystal Caverns) ----
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+wait 6
+tapt My library
+wait 4
+tapt Crystal Caverns
+wait 12
+tryt Start over
+tapc Menu
+wait 2
+scrollto Picture size
+tapt Stretch
+wait 2
+shot g13_scope_prompt
+dump g13_scope_prompt
+tapt This game only
+wait 2
+scrollto Picture size
+tapt Integer
+wait 2
+dump g14_second_change_no_prompt
+sh input keyevent 4
+wait 2
+sh am force-stop com.quillandcell.discden
+# ---- D. Global value reaches a game with no own values (Pixel Meadow); 'All games' answer ----
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+wait 6
+tapt My library
+wait 4
+tapt Pixel Meadow
+wait 12
+tryt Start over
+tapc Menu
+wait 2
+scrollto Game settings
+tapt Game settings
+wait 2
+shot g15_pixel_all_same
+dump g15_pixel_all_same
+sh input swipe 540 1900 540 500 300
+wait 1
+sh input swipe 540 1900 540 500 300
+wait 1
+dump g15b_pixel_extra_global
+sh input keyevent 4
+wait 2
+tapc Menu
+wait 2
+scrollto Picture size
+tapt Stretch
+wait 2
+dump g16_prompt_pixel
+tapt All games
+wait 2
+sh input keyevent 4
+wait 2
+sh run-as com.quillandcell.discden cat shared_prefs/controls.xml
+# ---- E. Sideways: in-game menu + game settings, then library sheet ----
+sh settings put system user_rotation 1
+wait 4
+tapc Menu
+wait 2
+sh input swipe 1200 950 1200 250 400
+wait 1
+sh input swipe 1200 950 1200 250 400
+wait 1
+dump g17_land_menu
+shot g17_land_menu
+tapt Game settings
+wait 2
+shot g18_land_game_settings
+dump g18_land_game_settings
+sh input keyevent 4
+wait 2
+sh am force-stop com.quillandcell.discden
+sh am start -n com.quillandcell.discden/com.quillandcell.ps1.MainActivity
+wait 6
+tapt My library
+wait 4
+holdt Neon Highway | 1500
+wait 2
+shot g19_land_library_sheet
+tapt Game settings
+wait 2
+shot g20_land_library_game_settings
+sh input keyevent 4
+wait 2
+sh settings put system user_rotation 0
+wait 4
+# ---- F. Use all-games settings (Neon Highway) ----
+holdt Neon Highway | 1500
+wait 2
+tapt Game settings
+wait 2
+sh input swipe 540 1900 540 500 300
+wait 1
+sh input swipe 540 1900 540 500 300
+wait 1
+shot g21_clear_row
+tapt Use all-games settings
+wait 2
+shot g22_clear_confirm
+dump g22_clear_confirm
+tapt Use all-games settings
+wait 2
+shot g23_after_clear
+dump g23_after_clear
+sh input keyevent 4
+wait 2
+sh run-as com.quillandcell.discden cat shared_prefs/controls.xml
+# ---- G. Remove and re-add a game: its own settings go away (Crystal Caverns has Integer) ----
+sh mv "/sdcard/Download/DiscDenTest/Crystal Caverns.chd" "/sdcard/ddshoot/Crystal Caverns.chd"
+tapc More
+wait 1
+tapt Rescan folders
+wait 12
+shot g24_removed
+sh run-as com.quillandcell.discden cat shared_prefs/controls.xml
+sh mv "/sdcard/ddshoot/Crystal Caverns.chd" "/sdcard/Download/DiscDenTest/Crystal Caverns.chd"
+tapc More
+wait 1
+tapt Rescan folders
+wait 12
+holdt Crystal Caverns | 1500
+wait 2
+dump g25_readded_sheet
+tapt Game settings
+wait 2
+shot g26_readded_game_settings
+dump g26_readded_game_settings
+sh input keyevent 4
+wait 2
+sh logcat -d -b crash
+win "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" -s emulator-5664 emu kill
